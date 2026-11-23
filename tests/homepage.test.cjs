@@ -187,7 +187,7 @@ test('CoEvoBench leads publications with verified metadata, local figure and res
   const paper = papers.first();
   assert.equal(await paper.getAttribute('id'), 'coevobench');
   assert.equal(await paper.locator('h3').innerText(), 'CoEvoBench: Can LLMs Drive Recursive Co-Evolution of Agentic Systems?');
-  assert.equal(await paper.locator('.paper-authors').innerText(), 'Chuan Xiao, Baojie Wang, Haizhao Fan, Hongzhe Du, Xander Xu');
+  assert.equal(await paper.locator('.paper-authors').innerText(), 'Chuan Xiao*, Baojie Wang*, Haizhao Fan, Hongzhe Du, Xander Xu');
   assert.equal(await paper.locator('.my-name').innerText(), 'Baojie Wang');
   assert.match(await paper.locator('.paper-venue').innerText(), /arXiv preprint.*2026.*2611\.27116/);
   assert.equal(await paper.locator('a.paper-link[href="https://arxiv.org/abs/2611.27116"]').count(), 1);
@@ -212,4 +212,19 @@ test('CoEvoBench remains readable and linked on mobile without JavaScript', asyn
   assert.equal(await figures.count(), 2);
   assert.ok(await figures.evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+});
+
+
+test('CoEvoBench marks exactly the two co-first authors with an explicit legend', async t => {
+  for (const javaScriptEnabled of [true, false]) {
+    const page = await openPage(t, { javaScriptEnabled, viewport: { width: 390, height: 844 } });
+    const paper = page.locator('#coevobench');
+    assert.deepEqual(await paper.locator('.co-first-author').allTextContents(), ['Chuan Xiao*', 'Baojie Wang*']);
+    assert.equal(await paper.locator('.paper-authors sup').count(), 2);
+    assert.deepEqual(await paper.locator('.paper-authors sup').allTextContents(), ['*', '*']);
+    assert.equal(await paper.locator('.paper-contribution').innerText(), '* Equal contribution (co-first authors).');
+    assert.equal(await paper.locator('.my-name').innerText(), 'Baojie Wang');
+    assert.equal(await page.locator('#publications article.publication').nth(1).locator('.paper-contribution').count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  }
 });

@@ -58,6 +58,7 @@ h3 { color: var(--navy); font-size: 16px; line-height: 1.5; margin: 0; font-weig
 .thumbnail-caption { display: flex; align-items: center; justify-content: space-between; background: #f8fafb; color: #708493; font-family: var(--sans); font-size: 10px; line-height: 1; padding: 9px 10px; border-top: 1px solid #edf0f3; }
 .paper-copy h3 { margin: -4px 0 8px; font-size: 16px; line-height: 1.45; }
 .paper-copy h3 a { color: var(--blue); }
+.paper-contribution { font-size: 12px; line-height: 1.5; color: var(--muted); margin-bottom: 7px; font-style: italic; }
 .paper-summary { font-size: 14px; line-height: 1.65; margin-bottom: 9px; }
 .paper-authors { font-size: 13px; line-height: 1.65; color: #64707a; margin-bottom: 7px; }
 .my-name { text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
