@@ -1,6 +1,6 @@
 # Baojie Wang — Academic Website
 
-A white-and-blue, two-column academic homepage for Baojie Wang, a Master's student at Zhejiang University. The redesign includes a sticky profile, section navigation, publications, research experience, education, and the existing EvoPatient project.
+A white-and-blue, two-column academic homepage for Baojie Wang, a Master's student at Zhejiang University. The redesign includes a sticky profile, section navigation, publications, research experience, education, and the existing EvoPatient project. Selected publications include CoEvoBench (2026) and RoleMotion (2025).
 
 ## Publication status
 
@@ -30,10 +30,14 @@ For an already installed browser, set `CHROME_EXECUTABLE` to its executable path
 
 ## Public content and privacy
 
-Content and image assets are retained from the existing public homepage. No private résumé details, phone number, portrait, analytics, forms, trackers, remote fonts, or embedded external pages are added. External sites are contacted only when their ordinary links are followed. BW is a typographic placeholder, not a photograph.
+Existing content and image assets are retained from the public homepage. CoEvoBench metadata and the development-loop figure are sourced from its public arXiv paper. No private résumé details, phone number, portrait, analytics, forms, trackers, remote fonts, or embedded external pages are added. External sites are contacted only when their ordinary links are followed. BW is a typographic placeholder, not a photograph.
 
 Layout inspiration: https://xiaodu-flying.github.io/. Its personal content, identity, and publications are not reused.
 
 ## Asset attribution
 
 Institution marks identify affiliations only and do not imply endorsement. All marks and the existing RoleMotion figure are stored locally under `assets/images/`.
+
+### CoEvoBench figure
+
+`assets/images/coevobench-preview.png` is a rasterized copy of Figure 3 (the development loop) from https://arxiv.org/html/2611.27116v1, retrieved November 23, 2026. Paper metadata: https://arxiv.org/abs/2611.27116. Official code: https://github.com/AlibabaResearch/CoEvoBench. The figure is stored locally so rendering makes no background request to arXiv.

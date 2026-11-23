@@ -55,7 +55,7 @@ test('contains the approved identity, factual content and named sections', async
   assert.equal(await page.locator('main h2').count(), 7);
   assert.equal(await page.locator('a[href="mailto:22560450@zju.edu.cn"]').count() >= 1, true);
   assert.equal(await page.locator('a[href="https://github.com/Carry-wang"]').count() >= 1, true);
-  assert.ok(!/Zhuoyun Du|THUNLP|Incoming Ph\.D\.|CoEvoBench|CoSWE/.test(text), 'Do not import reference identity or unpublished projects');
+  assert.ok(!/Zhuoyun Du|THUNLP|Incoming Ph\.D\.|CoSWE/.test(text), 'Do not import reference identity or unpublished projects');
 });
 
 test('all anchors and local assets resolve, and rendering makes no external requests', async t => {
@@ -177,4 +177,39 @@ test('core content, navigation and paper fallback work with JavaScript disabled'
   assert.ok(await page.locator('a[href="https://arxiv.org/abs/2512.01582"]').count() >= 1);
   await page.locator('.page-nav a[href="#education"]').click();
   assert.equal(new URL(page.url()).hash, '#education');
+});
+
+
+test('CoEvoBench leads publications with verified metadata, local figure and resource links', async t => {
+  const page = await openPage(t);
+  const papers = page.locator('#publications article.publication');
+  assert.equal(await papers.count(), 2);
+  const paper = papers.first();
+  assert.equal(await paper.getAttribute('id'), 'coevobench');
+  assert.equal(await paper.locator('h3').innerText(), 'CoEvoBench: Can LLMs Drive Recursive Co-Evolution of Agentic Systems?');
+  assert.equal(await paper.locator('.paper-authors').innerText(), 'Chuan Xiao, Baojie Wang, Haizhao Fan, Hongzhe Du, Xander Xu');
+  assert.equal(await paper.locator('.my-name').innerText(), 'Baojie Wang');
+  assert.match(await paper.locator('.paper-venue').innerText(), /arXiv preprint.*2026.*2611\.27116/);
+  assert.equal(await paper.locator('a.paper-link[href="https://arxiv.org/abs/2611.27116"]').count(), 1);
+  assert.equal(await paper.locator('a.paper-link[href="https://github.com/AlibabaResearch/CoEvoBench"]').count(), 1);
+  assert.match(await paper.locator('.paper-summary').innerText(), /model and harness/);
+  assert.equal(await paper.locator('img').getAttribute('src'), 'assets/images/coevobench-preview.png');
+  assert.ok(await paper.locator('img').evaluate(image => image.complete && image.naturalWidth > 0));
+  assert.equal(await paper.locator('.paper-thumbnail').getAttribute('href'), 'assets/images/coevobench-preview.png');
+  const news = page.locator('#news .news-list li').first();
+  assert.match(await news.innerText(), /CoEvoBench/);
+  assert.equal(await news.locator('time').getAttribute('datetime'), '2026-11-20');
+  assert.equal(await news.locator('a').getAttribute('href'), 'https://arxiv.org/abs/2611.27116');
+  assert.match(await papers.nth(1).innerText(), /RoleMotion:/);
+});
+
+test('CoEvoBench remains readable and linked on mobile without JavaScript', async t => {
+  const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const paper = page.locator('#publications article.publication').first();
+  assert.match(await paper.innerText(), /CoEvoBench:/);
+  assert.equal(await paper.locator('a[href="https://github.com/AlibabaResearch/CoEvoBench"]').count(), 1);
+  const figures = page.locator('#publications article.publication img');
+  assert.equal(await figures.count(), 2);
+  assert.ok(await figures.evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
 });
