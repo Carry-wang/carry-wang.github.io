@@ -220,7 +220,7 @@ test('recent publications have verified metadata, local figures and resource lin
   const page = await openPage(t);
   const papers = page.locator('#publications article.publication');
   assert.equal(await papers.count(), 3);
-  const vision = papers.first();
+  const vision = papers.nth(1);
   assert.equal(await vision.getAttribute('id'), 'rethinking-cua-vision');
   assert.equal(await vision.locator('h3').innerText(), 'Rethinking Vision in Computer-Use Agents: Decoupling Perception from Action');
   assert.equal(await vision.locator('.paper-authors').innerText(), 'Chuan Xiao*, Zhengbo Jiao*, Baojie Wang, Juanxi Tian, Haizhao Fan, De Hua, Xander Xu†, Zhijiang Guo†');
@@ -235,7 +235,7 @@ test('recent publications have verified metadata, local figures and resource lin
   const visionNews = page.locator('#news .news-list li').first();
   assert.equal(await visionNews.locator('time').getAttribute('datetime'), '2026-12-02');
   assert.equal(await visionNews.locator('a').getAttribute('href'), '#rethinking-cua-vision');
-  const paper = papers.nth(1);
+  const paper = papers.first();
   assert.equal(await paper.getAttribute('id'), 'coevobench');
   assert.equal(await paper.locator('h3').innerText(), 'CoEvoBench: Can LLMs Drive Recursive Co-Evolution of Agentic Systems?');
   assert.equal(await paper.locator('.paper-authors').innerText(), 'Chuan Xiao*, Baojie Wang*, Haizhao Fan, Hongzhe Du, Xander Xu');
