@@ -182,33 +182,3 @@
     }
   });
 })();
-
-(() => {
-  const honors = document.querySelector("#honors");
-  const preview = document.querySelector("#honor-preview");
-  const title = preview.querySelector("#honor-preview-title");
-  const image = preview.querySelector(".honor-preview__image");
-  const fullSize = preview.querySelector(".honor-preview__full");
-
-  honors.addEventListener("click", (event) => {
-    const card = event.target.closest(".honor-card");
-    if (!card || event.defaultPrevented || event.button !== 0 ||
-        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-        typeof preview.showModal !== "function") {
-      return;
-    }
-
-    event.preventDefault();
-    const award = card.querySelector(".honor-card__award").textContent;
-    const competition = card.querySelector(".honor-card__competition").textContent;
-    title.textContent = `${award} · ${competition}`;
-    image.alt = title.textContent;
-    image.src = card.href;
-    fullSize.href = card.href;
-    preview.showModal();
-  });
-
-  preview.addEventListener("close", () => {
-    image.removeAttribute("src");
-  });
-})();
