@@ -49,12 +49,12 @@ test('contains the approved identity, factual content and named sections', async
   for (const content of ['王宝杰', 'Zhejiang University', 'Rethinking Vision in Computer-Use Agents', 'RoleMotion:', 'Junran Peng', '27,831', 'AIData Team', 'Jun 2028', 'Local preview']) {
     assert.ok(text.includes(content), `Missing approved content: ${content}`);
   }
-  for (const id of ['about', 'research', 'news', 'publications', 'experience', 'education', 'honors']) {
+  for (const id of ['about', 'research', 'news', 'publications', 'projects', 'experience', 'education', 'honors']) {
     assert.equal(await page.locator(`main section#${id}`).count(), 1, `Missing section ${id}`);
   }
-  assert.equal(await page.locator('main h2').count(), 7);
+  assert.equal(await page.locator('main h2').count(), 8);
   assert.doesNotMatch(text, /EvoPatient|12\.7% improvement/);
-  assert.equal(await page.locator('#projects, .page-nav a[href="#projects"]').count(), 0);
+  assert.equal(await page.locator('.page-nav a[href="#projects"]').count(), 1);
   assert.equal(await page.locator('a[href="mailto:22560450@zju.edu.cn"]').count() >= 1, true);
   assert.equal(await page.locator('a[href="https://github.com/Carry-wang"]').count() >= 1, true);
   assert.ok(!/Zhuoyun Du|THUNLP|Incoming Ph\.D\.|CoSWE/.test(text), 'Do not import reference identity or unpublished projects');
@@ -202,7 +202,7 @@ test('keyboard users can skip the sidebar and reach content', async t => {
 test('core content, navigation and paper fallback work with JavaScript disabled', async t => {
   const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   assert.equal(await page.locator('h1').textContent(), 'Baojie Wang');
-  assert.equal(await page.locator('main section').count(), 7);
+  assert.equal(await page.locator('main section').count(), 8);
   assert.equal(await page.locator('[data-paper-preview]').getAttribute('href'), 'assets/images/rolemotion-preview.png');
   assert.ok(await page.locator('a[href="https://arxiv.org/abs/2512.01582"]').count() >= 1);
   await page.locator('.page-nav a[href="#honors"]').click();
@@ -251,6 +251,22 @@ test('recent publications have verified metadata, local figures and resource lin
   assert.equal(await news.locator('time').getAttribute('datetime'), '2026-11-20');
   assert.equal(await news.locator('a').getAttribute('href'), 'https://arxiv.org/abs/2611.27116');
   assert.match(await papers.last().innerText(), /RoleMotion:/);
+});
+
+test('Spec2Repo is a separate project with official links, including without JavaScript', async t => {
+  const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  await page.locator('.page-nav a[href="#projects"]').click();
+  assert.equal(new URL(page.url()).hash, '#projects');
+  const project = page.locator('#projects #spec2repo');
+  assert.equal(await project.count(), 1);
+  assert.equal(await project.locator('h3').innerText(), 'Spec2Repo: Benchmarking Repository Construction against Behavioral Specifications');
+  assert.deepEqual(await project.locator('a').evaluateAll(links => links.map(link => link.href)), [
+    'https://openenvision.org/Spec2Repo/',
+    'https://openenvision.org/Spec2Repo/#leaderboard',
+    'https://openenvision.org/Spec2Repo/Spec2Repo.pdf',
+    'https://github.com/OpenEnvision/Spec2Repo'
+  ]);
+  assert.equal(await page.locator('#publications #spec2repo').count(), 0);
 });
 
 test('publication links and figures work on mobile without JavaScript', async t => {
