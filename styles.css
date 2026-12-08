@@ -184,7 +184,6 @@ button {
 .hero-kicker,
 .section-code,
 .institution-type,
-.project-tag,
 .paper-meta {
   margin: 0;
   color: var(--sage);
@@ -340,22 +339,6 @@ button {
 .institution-copy .mentor-line { margin-top: 5px; color: var(--sage); font-size: 13px; font-weight: 500; }
 .institution-date { margin: 0; color: var(--brick); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-align: right; }
 
-.project-card {
-  min-height: 175px;
-  padding: 30px;
-  display: grid;
-  grid-template-columns: 170px 210px 1fr;
-  gap: 28px;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: linear-gradient(155deg, rgba(220, 227, 213, 0.6), transparent 46%), rgba(255, 255, 255, 0.45);
-}
-.project-card::after { content: "01"; position: absolute; top: -24px; right: -3px; color: rgba(162, 83, 59, 0.09); font-family: var(--serif); font-size: 90px; font-style: italic; }
-.project-card h3 { margin: 0; z-index: 1; font-family: var(--serif); font-size: 34px; font-weight: 500; }
-.project-card > p:last-child { margin: 0; z-index: 1; color: var(--muted); font-size: 13px; line-height: 1.7; }
-
 .paper-card {
   display: grid;
   grid-template-columns: 310px minmax(0, 1fr);
@@ -365,11 +348,14 @@ button {
   background: #fff;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
+.paper-card + .paper-card { margin-top: 18px; }
 .paper-card:hover,
 .paper-card:focus-within { border-color: var(--sage); box-shadow: 0 16px 36px rgba(68, 58, 45, 0.15); transform: translateY(-4px); }
 
 .paper-visual { min-height: 250px; position: relative; overflow: hidden; border-right: 1px solid var(--line); background: #edf1ed; }
 .paper-visual img { width: 100%; height: 100%; object-fit: contain; filter: saturate(0.7) sepia(0.12); }
+.paper-visual--figure { display: grid; place-items: center; padding: 16px 12px 48px; background: #fff; }
+.paper-visual--figure img { height: auto; filter: none; }
 .paper-visual span { position: absolute; left: 16px; bottom: 15px; padding: 7px 9px; color: #fff; background: rgba(38, 41, 37, 0.88); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 
 .paper-copy { padding: 28px 30px; display: flex; flex-direction: column; }
@@ -377,12 +363,92 @@ button {
 .paper-copy h3 { margin: 12px 0 14px; font-family: var(--serif); font-size: 29px; font-weight: 500; line-height: 1.04; }
 .paper-authors { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
 .paper-authors strong { color: var(--ink); }
+.paper-contribution { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.paper-summary { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
 .paper-footer { margin-top: auto; padding-top: 18px; display: flex; align-items: end; justify-content: space-between; gap: 18px; }
+.paper-links { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .paper-chips { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
 .paper-chips li { padding: 5px 8px; border: 1px solid var(--sage); border-radius: 999px; color: var(--sage); font-size: 11px; }
 .paper-external { min-height: 44px; position: relative; z-index: 3; display: inline-flex; align-items: center; color: var(--brick); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-decoration: none; white-space: nowrap; }
 .paper-card__overlay { position: absolute; inset: 0; z-index: 2; border: 0; background: transparent; cursor: pointer; }
 .paper-card__overlay:focus-visible { outline: 3px solid #fff; outline-offset: -7px; box-shadow: inset 0 0 0 10px var(--ink); }
+
+.honors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.honor-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.62);
+  text-decoration: none;
+}
+
+.honor-card:hover { border-color: var(--sage); }
+.honor-card:hover .honor-card__award { color: var(--brick); }
+
+.honor-card__visual {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: var(--paper-deep);
+  border-bottom: 1px solid var(--line);
+}
+
+.honor-card__visual img {
+  width: 100%;
+  height: clamp(130px, 16vw, 168px);
+  object-fit: contain;
+}
+
+.honor-card__copy { display: grid; gap: 5px; padding: 15px 16px 17px; }
+.honor-card__award { font: 500 22px/1.1 var(--serif); }
+.honor-card__competition { font-size: 13px; }
+.honor-card__edition { color: var(--muted); font-size: 12px; }
+
+.honors-archive { margin-top: 18px; }
+.honors-archive summary {
+  width: fit-content;
+  padding: 12px 0;
+  color: var(--brick);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.honors-archive h3 { margin: 18px 0 10px; font: 500 24px/1.2 var(--serif); }
+.honors-archive .honors-grid + h3 { margin-top: 28px; }
+
+.honor-preview {
+  width: min(960px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.honor-preview::backdrop { background: rgba(25, 27, 24, 0.78); }
+.honor-preview .paper-preview__bar { min-height: 58px; padding-block: 6px; }
+.honor-preview .paper-preview__actions a { white-space: nowrap; }
+.honor-preview__image {
+  width: 100%;
+  max-height: 76dvh;
+  object-fit: contain;
+  padding: 10px;
+}
+body:has(.honor-preview[open]) { overflow: hidden; }
+
+@media (max-width: 520px) {
+  .honor-preview .paper-preview__bar { flex-wrap: wrap; gap: 6px 10px; }
+  .honor-preview .paper-preview__bar h2 { flex-basis: 100%; }
+  .honor-preview .paper-preview__actions { margin-left: auto; }
+}
 
 .academic-footer { padding: 34px 48px; display: flex; align-items: end; justify-content: space-between; gap: 30px; color: #fff; background: var(--sage); }
 .academic-footer span { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -407,7 +473,6 @@ button {
   .academic-hero { grid-template-columns: 1fr 210px; }
   .hero-facts { grid-column: 1 / -1; flex-direction: row; border-top: 1px solid var(--line); border-left: 0; }
   .profile-layout { grid-template-columns: 1fr; }
-  .project-card { grid-template-columns: 1fr; gap: 14px; }
   .paper-card { grid-template-columns: 1fr; }
   .paper-visual { min-height: 220px; border-right: 0; border-bottom: 1px solid var(--line); }
 }
