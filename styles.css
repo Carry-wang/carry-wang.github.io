@@ -36,8 +36,6 @@ svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width:
 .page-nav a { color: #707b87; border-left: 2px solid #e9edf1; padding: 5px 0 5px 15px; transition: color .15s, border-color .15s; }
 .page-nav a:hover { color: var(--blue); text-decoration: none; border-color: #94b6ca; }
 .page-nav a[aria-current="location"] { border-color: var(--blue); color: var(--blue); font-weight: 600; }
-.preview-label { display: flex; align-items: center; gap: 6px; justify-content: center; font-family: var(--sans); font-size: 10px; color: #83919b; letter-spacing: .1px; }
-.preview-label span { width: 5px; height: 5px; border-radius: 50%; background: #8ca8bc; }
 main { min-width: 0; }
 main section { margin-bottom: 31px; }
 h2 { display: flex; align-items: center; gap: 18px; font-size: 25px; line-height: 1.25; letter-spacing: -.45px; font-weight: 600; color: var(--navy); margin: 0 0 17px; }
@@ -157,7 +155,6 @@ dialog > img { display: block; width: 100%; height: auto; max-height: 65dvh; obj
   .page-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 17px; font-size: 11px; margin: 17px 0 14px; }
   .page-nav a { border: 0; border-bottom: 1px solid transparent; padding: 3px 0; }
   .page-nav a[aria-current="location"] { border-bottom-color: var(--blue); }
-  .preview-label { font-size: 9px; margin: 0; }
   body { font-size: 16px; line-height: 1.7; }
   main section { margin-bottom: 30px; }
   h2 { font-size: 24px; gap: 14px; margin-bottom: 15px; }
@@ -185,7 +182,7 @@ dialog > img { display: block; width: 100%; height: auto; max-height: 65dvh; obj
 @media print {
   .site-layout { display: block; margin: 0; width: 100%; }
   .profile { position: static; margin-bottom: 25px; }
-  .monogram, .page-nav, .preview-label, .skip-link, .site-footer, dialog { display: none; }
+  .monogram, .page-nav, .skip-link, .site-footer, dialog { display: none; }
   .contact-links { display: flex; justify-content: center; gap: 25px; }
   a { color: var(--navy); }
   main section, article { break-inside: avoid; }

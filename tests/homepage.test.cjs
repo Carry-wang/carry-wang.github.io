@@ -46,9 +46,12 @@ test('contains the approved identity, factual content and named sections', async
   const page = await openPage(t);
   assert.equal(await page.locator('h1').textContent(), 'Baojie Wang');
   const text = await page.locator('body').innerText();
-  for (const content of ['王宝杰', 'Zhejiang University', 'Rethinking Vision in Computer-Use Agents', 'RoleMotion:', 'Junran Peng', '27,831', 'AIData Team', 'Jun 2028', 'Local preview']) {
+  for (const content of ['王宝杰', 'Zhejiang University', 'Rethinking Vision in Computer-Use Agents', 'RoleMotion:', 'Junran Peng', '27,831', 'AIData Team', 'Jun 2028']) {
     assert.ok(text.includes(content), `Missing approved content: ${content}`);
   }
+  assert.equal(await page.title(), 'Baojie Wang | Academic Homepage');
+  assert.doesNotMatch(text, /Local preview|Not published/i);
+  assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
   for (const id of ['about', 'research', 'news', 'publications', 'experience', 'education', 'honors']) {
     assert.equal(await page.locator(`main section#${id}`).count(), 1, `Missing section ${id}`);
   }

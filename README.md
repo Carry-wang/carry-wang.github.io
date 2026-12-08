@@ -4,7 +4,7 @@ A white-and-blue, two-column academic homepage for Baojie Wang, a Master's stude
 
 ## Publication status
 
-This branch contains the approved design preview. Pushing this branch does **not** deploy it or reactivate GitHub Pages. The page keeps its “Local preview · Not published” notice and `noindex, nofollow` metadata until a separate publication decision is made. Existing live-site state is not changed by this branch.
+The public homepage is published at https://carry-wang.github.io/. Site changes pushed to `master` are deployed through GitHub Pages by the `Deploy academic homepage` workflow.
 
 ## Local preview
 
