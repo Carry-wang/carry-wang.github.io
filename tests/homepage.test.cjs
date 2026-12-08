@@ -178,6 +178,12 @@ test('honors show three national awards and let visitors enlarge every certifica
   await honors.locator('summary').click();
   const cards = honors.locator('.honor-card:visible');
   assert.equal(await cards.count(), 19);
+  const competitionAwards = honors.locator('.honors-archive .honors-grid').first().locator('.honor-card__award');
+  assert.deepEqual(await competitionAwards.allTextContents(), [
+    'Beijing Gold Award', 'First Prize',
+    'Beijing Second Prize', 'Second Prize', 'Second Prize', 'Second Prize', 'Beijing Second Prize',
+    'Beijing Bronze Award', 'Third Prize', 'Third Prize', 'Top 100 Entrepreneurship Teams'
+  ]);
   const card = cards.last();
   const fullSize = await card.getAttribute('href');
   await card.press('Enter');
