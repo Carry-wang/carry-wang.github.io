@@ -157,7 +157,7 @@ test('paper dialog supports Escape, focus return, close button and backdrop', as
   await page.keyboard.press('Escape');
   assert.equal(await dialog.evaluate(element => element.open), false);
   assert.equal(await trigger.evaluate(element => element === document.activeElement), true);
-  assert.equal(await page.locator('body').evaluate(element => element.classList.contains('has-dialog')), false);
+  await page.waitForFunction(() => !document.body.classList.contains('has-dialog'));
   await trigger.click();
   await dialog.locator('[data-close-preview]').click();
   assert.equal(await dialog.evaluate(element => element.open), false);
