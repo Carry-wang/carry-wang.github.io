@@ -6,7 +6,7 @@ const { test, before, after } = require('node:test');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 let server;
 let browser;
 let origin;
@@ -49,10 +49,10 @@ test('contains the approved identity, factual content and named sections', async
   for (const content of ['王宝杰', 'Zhejiang University', 'RoleMotion:', 'Junran Peng', '27,831', 'EvoPatient', '12.7%', 'AIData Team', 'Jun 2028', 'Local preview']) {
     assert.ok(text.includes(content), `Missing approved content: ${content}`);
   }
-  for (const id of ['about', 'research', 'news', 'publications', 'experience', 'education', 'projects']) {
+  for (const id of ['about', 'research', 'news', 'publications', 'experience', 'education', 'honors', 'projects']) {
     assert.equal(await page.locator(`main section#${id}`).count(), 1, `Missing section ${id}`);
   }
-  assert.equal(await page.locator('main h2').count(), 7);
+  assert.equal(await page.locator('main h2').count(), 8);
   assert.equal(await page.locator('a[href="mailto:22560450@zju.edu.cn"]').count() >= 1, true);
   assert.equal(await page.locator('a[href="https://github.com/Carry-wang"]').count() >= 1, true);
   assert.ok(!/Zhuoyun Du|THUNLP|Incoming Ph\.D\.|CoSWE/.test(text), 'Do not import reference identity or unpublished projects');
@@ -67,13 +67,18 @@ test('all anchors and local assets resolve, and rendering makes no external requ
   page.on('pageerror', error => errors.push(error.message));
   const response = await page.goto(origin, { waitUntil: 'networkidle' });
   assert.equal(response.status(), 200);
+  await page.locator('.honors-archive summary').click();
+  await page.locator('.honor-card img').evaluateAll(images => Promise.all(images.map(image => {
+    image.loading = 'eager';
+    return image.decode();
+  })));
   const result = await page.evaluate(() => {
     const ids = [...document.querySelectorAll('[id]')].map(element => element.id);
     return {
       duplicates: ids.filter((id, index) => ids.indexOf(id) !== index),
       brokenAnchors: [...document.querySelectorAll('a[href^="#"]')].map(link => link.getAttribute('href')).filter(href => href.length < 2 || !document.getElementById(href.slice(1))),
-      assets: [...document.querySelectorAll('img[src], script[src], link[rel="stylesheet"], link[rel="icon"]')].map(element => element.src || element.href),
-      images: [...document.images].map(image => ({ src: image.getAttribute('src'), alt: image.hasAttribute('alt'), loaded: image.complete && image.naturalWidth > 0 })),
+      assets: [...document.querySelectorAll('img[src], script[src], link[rel="stylesheet"], link[rel="icon"], [data-honor-preview]')].map(element => element.src || element.href),
+      images: [...document.querySelectorAll('img[src]')].map(image => ({ src: image.getAttribute('src'), alt: image.hasAttribute('alt'), loaded: image.complete && image.naturalWidth > 0 })),
       externalTargets: [...document.querySelectorAll('a[target="_blank"]')].map(link => ({ href: link.href, secure: link.relList.contains('noopener') && link.relList.contains('noreferrer') }))
     };
   });
@@ -152,11 +157,34 @@ test('paper dialog supports Escape, focus return, close button and backdrop', as
   assert.equal(await trigger.evaluate(element => element === document.activeElement), true);
   assert.equal(await page.locator('body').evaluate(element => element.classList.contains('has-dialog')), false);
   await trigger.click();
-  await page.locator('[data-close-preview]').click();
+  await dialog.locator('[data-close-preview]').click();
   assert.equal(await dialog.evaluate(element => element.open), false);
   await trigger.click();
   await page.mouse.click(5, 5);
   assert.equal(await dialog.evaluate(element => element.open), false);
+});
+
+test('honors show three national awards and let visitors enlarge every certificate', async t => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 } });
+  await page.locator('.page-nav a[href="#honors"]').click();
+  assert.equal(new URL(page.url()).hash, '#honors');
+  const honors = page.locator('#honors');
+  assert.equal(await honors.locator('.honor-card:visible').count(), 3);
+  await honors.locator('summary').click();
+  const cards = honors.locator('.honor-card:visible');
+  assert.equal(await cards.count(), 19);
+  const card = cards.last();
+  const fullSize = await card.getAttribute('href');
+  await card.press('Enter');
+  const dialog = page.locator('#honor-preview');
+  assert.equal(await dialog.evaluate(element => element.open), true);
+  assert.equal(await dialog.locator('h2').innerText(), 'Outstanding Individual');
+  await dialog.locator('img').evaluate(image => image.decode());
+  assert.equal(new URL(await dialog.locator('img').getAttribute('src')).pathname, `/${fullSize}`);
+  assert.equal(await dialog.locator('a').getAttribute('href'), `${origin}/${fullSize}`);
+  await page.keyboard.press('Escape');
+  assert.equal(await dialog.evaluate(element => element.open), false);
+  assert.equal(await card.evaluate(element => element === document.activeElement), true);
 });
 
 test('keyboard users can skip the sidebar and reach content', async t => {
@@ -172,11 +200,17 @@ test('keyboard users can skip the sidebar and reach content', async t => {
 test('core content, navigation and paper fallback work with JavaScript disabled', async t => {
   const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   assert.equal(await page.locator('h1').textContent(), 'Baojie Wang');
-  assert.equal(await page.locator('main section').count(), 7);
+  assert.equal(await page.locator('main section').count(), 8);
   assert.equal(await page.locator('[data-paper-preview]').getAttribute('href'), 'assets/images/rolemotion-preview.png');
   assert.ok(await page.locator('a[href="https://arxiv.org/abs/2512.01582"]').count() >= 1);
-  await page.locator('.page-nav a[href="#education"]').click();
-  assert.equal(new URL(page.url()).hash, '#education');
+  await page.locator('.page-nav a[href="#honors"]').click();
+  assert.equal(new URL(page.url()).hash, '#honors');
+  await page.locator('.honors-archive summary').click();
+  const certificate = page.locator('[data-honor-preview]').last();
+  const href = await certificate.getAttribute('href');
+  assert.equal(href, 'assets/images/honors/outreach-2022.webp');
+  await certificate.click();
+  assert.equal(new URL(page.url()).pathname, `/${href}`);
 });
 
 
