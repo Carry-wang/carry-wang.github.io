@@ -175,21 +175,23 @@ test('honors show three national awards and let visitors enlarge every certifica
   assert.equal(new URL(page.url()).hash, '#honors');
   const honors = page.locator('#honors');
   assert.equal(await honors.locator('.honor-card:visible').count(), 3);
+  assert.equal(await honors.locator('summary').innerText(), 'View 17 more certificates');
   await honors.locator('summary').click();
   const cards = honors.locator('.honor-card:visible');
-  assert.equal(await cards.count(), 19);
+  assert.equal(await cards.count(), 20);
   const competitionAwards = honors.locator('.honors-archive .honors-grid').first().locator('.honor-card__award');
   assert.deepEqual(await competitionAwards.allTextContents(), [
     'Beijing Gold Award', 'First Prize',
     'Beijing Second Prize', 'Second Prize', 'Second Prize', 'Second Prize', 'Beijing Second Prize',
     'Beijing Bronze Award', 'Third Prize', 'Third Prize', 'Top 100 Entrepreneurship Teams'
   ]);
-  const card = cards.last();
+  const card = honors.locator('.honor-card[href$="/outreach-2025.webp"]');
   const fullSize = await card.getAttribute('href');
+  assert.equal(await card.locator('.honor-card__edition').innerText(), '2025');
   await card.press('Enter');
   const dialog = page.locator('#honor-preview');
   assert.equal(await dialog.evaluate(element => element.open), true);
-  assert.equal(await dialog.locator('h2').innerText(), 'Outstanding Individual');
+  assert.equal(await dialog.locator('h2').innerText(), 'Outstanding Academic Program Ambassador');
   await dialog.locator('img').evaluate(image => image.decode());
   assert.equal(new URL(await dialog.locator('img').getAttribute('src')).pathname, `/${fullSize}`);
   assert.equal(await dialog.locator('a').getAttribute('href'), `${origin}/${fullSize}`);
