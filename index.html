@@ -33,7 +33,6 @@
         <a href="#experience">Research Experience</a>
         <a href="#education">Education</a>
         <a href="#honors">Honors &amp; Awards</a>
-        <a href="#projects">Selected Project</a>
       </nav>
       <p class="preview-label"><span aria-hidden="true"></span>Local preview · Not published</p>
     </aside>
@@ -58,6 +57,7 @@
       <section id="news" aria-labelledby="news-heading">
         <h2 id="news-heading">News</h2>
         <ul class="news-list">
+          <li><time datetime="2026-12-02">2026.12</time><span><a href="#rethinking-cua-vision">Rethinking Vision in Computer-Use Agents</a> is available as an alphaXiv preprint.</span></li>
           <li><time datetime="2026-11-20">2026.11</time><span><a href="https://arxiv.org/abs/2611.27116" target="_blank" rel="noopener noreferrer">CoEvoBench</a>, our new benchmark for recursive model–harness co-evolution, is available on arXiv.</span></li>
           <li><time datetime="2026">2026</time><span>Joined Alibaba Group's <strong>AIData Team</strong> as a research intern.</span></li>
           <li><time datetime="2025">2025</time><span><a href="https://arxiv.org/abs/2512.01582" target="_blank" rel="noopener noreferrer">RoleMotion</a> released as an arXiv preprint.</span></li>
@@ -67,6 +67,22 @@
 
       <section id="publications" aria-labelledby="publications-heading">
         <h2 id="publications-heading">Selected Publications</h2>
+        <article class="publication" id="rethinking-cua-vision">
+          <a class="paper-thumbnail" href="assets/images/rethinking-cua-vision.jpg" aria-label="View the MM-Coding perception-on-demand figure">
+            <img src="assets/images/rethinking-cua-vision.jpg" width="614" height="299" alt="MM-Coding runs programs on the computer and sends image requests to a separate perception tool on demand">
+            <span class="thumbnail-caption">View figure <span aria-hidden="true">↗</span></span>
+          </a>
+          <div class="paper-copy">
+            <h3><a href="https://www.alphaxiv.org/abs/2612.computer-use-agents-perception-action" target="_blank" rel="noopener noreferrer">Rethinking Vision in Computer-Use Agents: Decoupling Perception from Action</a></h3>
+            <p class="paper-authors">Chuan Xiao<sup>*</sup>, Zhengbo Jiao<sup>*</sup>, <strong class="my-name">Baojie Wang</strong>, Juanxi Tian, Haizhao Fan, De Hua, Xander Xu<sup>†</sup>, Zhijiang Guo<sup>†</sup></p>
+            <p class="paper-contribution">* Equal contribution. † Corresponding authors.</p>
+            <p class="paper-venue"><em>alphaXiv preprint</em>, 2026</p>
+            <p class="paper-summary">MM-Coding lets computer-use agents act through programs and request visual information on demand. Across three long-horizon benchmarks, it improves the average task score by 11.1 points over GUI agents while using 61.7% of their input tokens.</p>
+            <a class="paper-link" href="https://www.alphaxiv.org/abs/2612.computer-use-agents-perception-action" target="_blank" rel="noopener noreferrer">[ Paper ↗ ]</a>
+            <a class="paper-link" href="https://openenvision.org/Rethinking-CUA-Vision/" target="_blank" rel="noopener noreferrer">[ Project Page ↗ ]</a>
+            <a class="paper-link" href="https://github.com/OpenEnvision/MM-Coding" target="_blank" rel="noopener noreferrer">[ Code ↗ ]</a>
+          </div>
+        </article>
         <article class="publication" id="coevobench">
           <a class="paper-thumbnail" href="assets/images/coevobench-preview.png" aria-label="View the CoEvoBench development-loop figure">
             <img src="assets/images/coevobench-preview.png" alt="CoEvoBench development loop: an LLM researcher iteratively improves an agent's model and harness using task feedback" width="1428" height="942">
@@ -382,14 +398,6 @@
         </details>
       </section>
 
-      <section id="projects" aria-labelledby="projects-heading">
-        <h2 id="projects-heading">Selected Project</h2>
-        <article class="project">
-          <div class="project-heading"><h3>EvoPatient</h3><p>LLM Agents · Healthcare · Evaluation</p></div>
-          <p>A multi-agent standardized-patient evolution environment for long-horizon clinical interviews. Patient and dynamically recruited Doctor Agents reuse experience through attention and trajectory-library memory.</p>
-          <p>Evaluated on <strong>150 cases</strong> and about <strong>3,000 doctor questions</strong>, with a <strong>12.7% improvement in Ability</strong> over few-shot prompting.</p>
-        </article>
-      </section>
       <footer class="site-footer"><span>© 2026 Baojie Wang</span><a href="#about">Back to top ↑</a></footer>
     </main>
   </div>

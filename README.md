@@ -1,6 +1,6 @@
 # Baojie Wang — Academic Website
 
-A white-and-blue, two-column academic homepage for Baojie Wang, a Master's student at Zhejiang University. The redesign includes a sticky profile, section navigation, publications, research experience, education, and the existing EvoPatient project. Selected publications include CoEvoBench (2026) and RoleMotion (2025).
+A white-and-blue, two-column academic homepage for Baojie Wang, a Master's student at Zhejiang University. The redesign includes a sticky profile, section navigation, publications, research experience, education, and honors. Selected publications include Rethinking Vision in Computer-Use Agents (2026), CoEvoBench (2026), and RoleMotion (2025).
 
 ## Publication status
 
@@ -41,3 +41,7 @@ Institution marks identify affiliations only and do not imply endorsement. All m
 ### CoEvoBench figure
 
 `assets/images/coevobench-preview.png` is a rasterized copy of Figure 3 (the development loop) from https://arxiv.org/html/2611.27116v1, retrieved November 23, 2026. Paper metadata: https://arxiv.org/abs/2611.27116. Official code: https://github.com/AlibabaResearch/CoEvoBench. The figure is stored locally so rendering makes no background request to arXiv.
+
+### MM-Coding figure
+
+The perception-on-demand figure is sourced from the paper's alphaXiv page and stored locally. [Paper](https://www.alphaxiv.org/abs/2612.computer-use-agents-perception-action) · [Project page](https://openenvision.org/Rethinking-CUA-Vision/) · [Code](https://github.com/OpenEnvision/MM-Coding)

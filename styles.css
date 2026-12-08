@@ -78,10 +78,6 @@ h3 { color: var(--navy); font-size: 16px; line-height: 1.5; margin: 0; font-weig
 .institution-copy .dates { font-size: 10px; }
 .institution-copy .position { font-style: italic; color: #4b6175; }
 .institution-copy .mentors { color: #74808b; font-size: 13px; margin-top: 3px; }
-.project-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.project h3 { font-size: 18px; }
-.project-heading p { font-family: var(--sans); font-size: 10px; color: #81909d; margin: 0; }
-.project > p { font-size: 15px; margin-bottom: 7px; }
 .honors-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr));
@@ -176,8 +172,6 @@ dialog > img { display: block; width: 100%; height: auto; max-height: 65dvh; obj
   .institution-heading h3 { font-size: 16px; }
   .dates { white-space: normal; }
   .institution-copy p { font-size: 14px; }
-  .project-heading { display: block; }
-  .project-heading p { margin: 4px 0 9px; }
   .news-list li { grid-template-columns: 35px minmax(0, 1fr); gap: 11px; }
   .news-list { gap: 10px; }
   .news-list time { padding-top: 6px; }

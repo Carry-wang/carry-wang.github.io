@@ -46,13 +46,15 @@ test('contains the approved identity, factual content and named sections', async
   const page = await openPage(t);
   assert.equal(await page.locator('h1').textContent(), 'Baojie Wang');
   const text = await page.locator('body').innerText();
-  for (const content of ['王宝杰', 'Zhejiang University', 'RoleMotion:', 'Junran Peng', '27,831', 'EvoPatient', '12.7%', 'AIData Team', 'Jun 2028', 'Local preview']) {
+  for (const content of ['王宝杰', 'Zhejiang University', 'Rethinking Vision in Computer-Use Agents', 'RoleMotion:', 'Junran Peng', '27,831', 'AIData Team', 'Jun 2028', 'Local preview']) {
     assert.ok(text.includes(content), `Missing approved content: ${content}`);
   }
-  for (const id of ['about', 'research', 'news', 'publications', 'experience', 'education', 'honors', 'projects']) {
+  for (const id of ['about', 'research', 'news', 'publications', 'experience', 'education', 'honors']) {
     assert.equal(await page.locator(`main section#${id}`).count(), 1, `Missing section ${id}`);
   }
-  assert.equal(await page.locator('main h2').count(), 8);
+  assert.equal(await page.locator('main h2').count(), 7);
+  assert.doesNotMatch(text, /EvoPatient|12\.7% improvement/);
+  assert.equal(await page.locator('#projects, .page-nav a[href="#projects"]').count(), 0);
   assert.equal(await page.locator('a[href="mailto:22560450@zju.edu.cn"]').count() >= 1, true);
   assert.equal(await page.locator('a[href="https://github.com/Carry-wang"]').count() >= 1, true);
   assert.ok(!/Zhuoyun Du|THUNLP|Incoming Ph\.D\.|CoSWE/.test(text), 'Do not import reference identity or unpublished projects');
@@ -200,7 +202,7 @@ test('keyboard users can skip the sidebar and reach content', async t => {
 test('core content, navigation and paper fallback work with JavaScript disabled', async t => {
   const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   assert.equal(await page.locator('h1').textContent(), 'Baojie Wang');
-  assert.equal(await page.locator('main section').count(), 8);
+  assert.equal(await page.locator('main section').count(), 7);
   assert.equal(await page.locator('[data-paper-preview]').getAttribute('href'), 'assets/images/rolemotion-preview.png');
   assert.ok(await page.locator('a[href="https://arxiv.org/abs/2512.01582"]').count() >= 1);
   await page.locator('.page-nav a[href="#honors"]').click();
@@ -214,11 +216,26 @@ test('core content, navigation and paper fallback work with JavaScript disabled'
 });
 
 
-test('CoEvoBench leads publications with verified metadata, local figure and resource links', async t => {
+test('recent publications have verified metadata, local figures and resource links', async t => {
   const page = await openPage(t);
   const papers = page.locator('#publications article.publication');
-  assert.equal(await papers.count(), 2);
-  const paper = papers.first();
+  assert.equal(await papers.count(), 3);
+  const vision = papers.first();
+  assert.equal(await vision.getAttribute('id'), 'rethinking-cua-vision');
+  assert.equal(await vision.locator('h3').innerText(), 'Rethinking Vision in Computer-Use Agents: Decoupling Perception from Action');
+  assert.equal(await vision.locator('.paper-authors').innerText(), 'Chuan Xiao*, Zhengbo Jiao*, Baojie Wang, Juanxi Tian, Haizhao Fan, De Hua, Xander Xu†, Zhijiang Guo†');
+  assert.equal(await vision.locator('.my-name').innerText(), 'Baojie Wang');
+  assert.deepEqual(await vision.locator('.paper-link').evaluateAll(links => links.map(link => link.href)), [
+    'https://www.alphaxiv.org/abs/2612.computer-use-agents-perception-action',
+    'https://openenvision.org/Rethinking-CUA-Vision/',
+    'https://github.com/OpenEnvision/MM-Coding'
+  ]);
+  assert.equal(await vision.locator('.paper-thumbnail').getAttribute('href'), 'assets/images/rethinking-cua-vision.jpg');
+  assert.ok(await vision.locator('img').evaluate(image => image.complete && image.naturalWidth > 0));
+  const visionNews = page.locator('#news .news-list li').first();
+  assert.equal(await visionNews.locator('time').getAttribute('datetime'), '2026-12-02');
+  assert.equal(await visionNews.locator('a').getAttribute('href'), '#rethinking-cua-vision');
+  const paper = papers.nth(1);
   assert.equal(await paper.getAttribute('id'), 'coevobench');
   assert.equal(await paper.locator('h3').innerText(), 'CoEvoBench: Can LLMs Drive Recursive Co-Evolution of Agentic Systems?');
   assert.equal(await paper.locator('.paper-authors').innerText(), 'Chuan Xiao*, Baojie Wang*, Haizhao Fan, Hongzhe Du, Xander Xu');
@@ -230,20 +247,18 @@ test('CoEvoBench leads publications with verified metadata, local figure and res
   assert.equal(await paper.locator('img').getAttribute('src'), 'assets/images/coevobench-preview.png');
   assert.ok(await paper.locator('img').evaluate(image => image.complete && image.naturalWidth > 0));
   assert.equal(await paper.locator('.paper-thumbnail').getAttribute('href'), 'assets/images/coevobench-preview.png');
-  const news = page.locator('#news .news-list li').first();
-  assert.match(await news.innerText(), /CoEvoBench/);
+  const news = page.locator('#news .news-list li').filter({ hasText: 'CoEvoBench' });
   assert.equal(await news.locator('time').getAttribute('datetime'), '2026-11-20');
   assert.equal(await news.locator('a').getAttribute('href'), 'https://arxiv.org/abs/2611.27116');
-  assert.match(await papers.nth(1).innerText(), /RoleMotion:/);
+  assert.match(await papers.last().innerText(), /RoleMotion:/);
 });
 
-test('CoEvoBench remains readable and linked on mobile without JavaScript', async t => {
+test('publication links and figures work on mobile without JavaScript', async t => {
   const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-  const paper = page.locator('#publications article.publication').first();
-  assert.match(await paper.innerText(), /CoEvoBench:/);
-  assert.equal(await paper.locator('a[href="https://github.com/AlibabaResearch/CoEvoBench"]').count(), 1);
+  assert.equal(await page.locator('#rethinking-cua-vision a[href="https://openenvision.org/Rethinking-CUA-Vision/"]').count(), 1);
+  assert.equal(await page.locator('#coevobench a[href="https://github.com/AlibabaResearch/CoEvoBench"]').count(), 1);
   const figures = page.locator('#publications article.publication img');
-  assert.equal(await figures.count(), 2);
+  assert.equal(await figures.count(), 3);
   assert.ok(await figures.evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
 });
@@ -258,7 +273,7 @@ test('CoEvoBench marks exactly the two co-first authors with an explicit legend'
     assert.deepEqual(await paper.locator('.paper-authors sup').allTextContents(), ['*', '*']);
     assert.equal(await paper.locator('.paper-contribution').innerText(), '* Equal contribution (co-first authors).');
     assert.equal(await paper.locator('.my-name').innerText(), 'Baojie Wang');
-    assert.equal(await page.locator('#publications article.publication').nth(1).locator('.paper-contribution').count(), 0);
+    assert.equal(await page.locator('#publications article.publication').last().locator('.paper-contribution').count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   }
 });
