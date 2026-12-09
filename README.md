@@ -42,6 +42,10 @@ Institution marks identify affiliations only and do not imply endorsement. All m
 
 `assets/images/coevobench-preview.png` is a rasterized copy of Figure 3 (the development loop) from https://arxiv.org/html/2611.27116v1, retrieved November 23, 2026. Paper metadata: https://arxiv.org/abs/2611.27116. Official code: https://github.com/AlibabaResearch/CoEvoBench. The figure is stored locally so rendering makes no background request to arXiv.
 
+### Spec2Repo figure
+
+`assets/images/spec2repo-pipeline.webp` is a WebP copy of the task construction pipeline from the [official Spec2Repo project page](https://openenvision.org/Spec2Repo/#benchmark). [Original figure](https://openenvision.org/Spec2Repo/static/images/pipeline.png).
+
 ### MM-Coding figure
 
 The perception-on-demand figure is sourced from the paper's alphaXiv page and stored locally. [Paper](https://www.alphaxiv.org/abs/2612.computer-use-agents-perception-action) · [Project page](https://openenvision.org/Rethinking-CUA-Vision/) · [Code](https://github.com/OpenEnvision/MM-Coding)

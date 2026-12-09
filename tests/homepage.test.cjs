@@ -273,12 +273,16 @@ test('Spec2Repo appears below CUA with official links, including without JavaScr
   assert.equal(await project.count(), 1);
   assert.equal(await project.locator('h3').innerText(), 'Spec2Repo: Benchmarking Repository Construction against Behavioral Specifications');
   assert.deepEqual(await project.locator('a').evaluateAll(links => links.map(link => link.href)), [
+    `${origin}/assets/images/spec2repo-pipeline.webp`,
     'https://openenvision.org/Spec2Repo/',
     'https://openenvision.org/Spec2Repo/#leaderboard',
     'https://openenvision.org/Spec2Repo/Spec2Repo.pdf',
     'https://github.com/OpenEnvision/Spec2Repo'
   ]);
   assert.equal(await page.locator('#projects').count(), 0);
+  assert.ok(await project.locator('img').evaluate(image => image.complete && image.naturalWidth === 2400));
+  await project.locator('.paper-thumbnail').click();
+  assert.equal(new URL(page.url()).pathname, '/assets/images/spec2repo-pipeline.webp');
 });
 
 test('publication links and figures work on mobile without JavaScript', async t => {
@@ -286,7 +290,7 @@ test('publication links and figures work on mobile without JavaScript', async t 
   assert.equal(await page.locator('#rethinking-cua-vision a[href="https://openenvision.org/Rethinking-CUA-Vision/"]').count(), 1);
   assert.equal(await page.locator('#coevobench a[href="https://github.com/AlibabaResearch/CoEvoBench"]').count(), 1);
   const figures = page.locator('#publications article.publication img');
-  assert.equal(await figures.count(), 3);
+  assert.equal(await figures.count(), 4);
   assert.ok(await figures.evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
 });
