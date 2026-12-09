@@ -300,6 +300,8 @@ test('Spec2Repo appears below CUA with official links, including without JavaScr
   const project = page.locator('#publications #spec2repo');
   assert.equal(await project.count(), 1);
   assert.equal(await project.locator('h3').innerText(), 'Spec2Repo: Benchmarking Repository Construction against Behavioral Specifications');
+  assert.equal(await project.locator('.paper-authors').innerText(), 'Chuan Xiao, Zhengbo Jiao, Yiming Cheng, Juanxi Tian, Weiwei Xu, Bingxiang He, …, Baojie Wang, …');
+  assert.equal(await project.locator('.paper-authors .my-name').innerText(), 'Baojie Wang');
   assert.deepEqual(await project.locator('a').evaluateAll(links => links.map(link => link.href)), [
     `${origin}/assets/images/spec2repo-pipeline.webp`,
     'https://openenvision.org/Spec2Repo/',
