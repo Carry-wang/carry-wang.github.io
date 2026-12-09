@@ -203,23 +203,25 @@ test('honors show three national awards and let visitors enlarge every certifica
   assert.equal(new URL(page.url()).hash, '#honors');
   const honors = page.locator('#honors');
   assert.equal(await honors.locator('.honor-card:visible').count(), 3);
-  assert.equal(await honors.locator('summary').innerText(), 'View 18 more certificates');
+  assert.equal(await honors.locator('summary').innerText(), 'View 20 more certificates');
   await honors.locator('summary').click();
   const cards = honors.locator('.honor-card:visible');
-  assert.equal(await cards.count(), 21);
+  assert.equal(await cards.count(), 23);
   const competitionAwards = honors.locator('.honors-archive .honors-grid').first().locator('.honor-card__award');
   assert.deepEqual(await competitionAwards.allTextContents(), [
     'Beijing Gold Award', 'First Prize', 'Beijing First Prize',
     'Beijing Second Prize', 'Second Prize', 'Second Prize', 'Second Prize', 'Beijing Second Prize',
     'Beijing Bronze Award', 'Third Prize', 'Third Prize', 'Top 100 Entrepreneurship Teams'
   ]);
-  const card = honors.locator('.honor-card[href$="/outreach-2025.webp"]');
+  const universityCards = honors.locator('.honors-archive .honors-grid').last().locator('.honor-card');
+  assert.deepEqual(await universityCards.locator('.honor-card__award').evaluateAll(items => items.slice(0, 2).map(item => item.textContent)), ['Outstanding Graduate', 'Outstanding Student Leader']);
+  const card = universityCards.first();
   const fullSize = await card.getAttribute('href');
   assert.equal(await card.locator('.honor-card__edition').innerText(), '2025');
   await card.press('Enter');
   const dialog = page.locator('#honor-preview');
   assert.equal(await dialog.evaluate(element => element.open), true);
-  assert.equal(await dialog.locator('h2').innerText(), 'Outstanding Academic Program Ambassador');
+  assert.equal(await dialog.locator('h2').innerText(), 'Outstanding Graduate');
   await dialog.locator('img').evaluate(image => image.decode());
   assert.equal(new URL(await dialog.locator('img').getAttribute('src')).pathname, `/${fullSize}`);
   assert.equal(await dialog.locator('a').getAttribute('href'), `${origin}/${fullSize}`);
