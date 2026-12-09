@@ -14,7 +14,7 @@ let origin;
 before(async () => {
   server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    const filename = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
+    const filename = path.resolve(root, `.${pathname.endsWith('/') ? `${pathname}index.html` : pathname}`);
     if (!filename.startsWith(root + path.sep) || !fs.existsSync(filename) || !fs.statSync(filename).isFile()) {
       response.writeHead(404, { 'Content-Type': 'text/html' });
       response.end('<h1>File not found</h1>');
@@ -52,10 +52,10 @@ test('contains the approved identity, factual content and named sections', async
   assert.equal(await page.title(), 'Baojie Wang | Academic Homepage');
   assert.doesNotMatch(text, /Local preview|Not published/i);
   assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(), 0);
-  for (const id of ['about', 'research', 'news', 'publications', 'experience', 'education', 'honors']) {
+  for (const id of ['about', 'research', 'news', 'publications', 'posts', 'experience', 'education', 'honors']) {
     assert.equal(await page.locator(`main section#${id}`).count(), 1, `Missing section ${id}`);
   }
-  assert.equal(await page.locator('main h2').count(), 7);
+  assert.equal(await page.locator('main h2').count(), 8);
   assert.doesNotMatch(text, /EvoPatient|12\.7% improvement/);
   assert.equal(await page.locator('.page-nav a[href="#projects"]').count(), 0);
   assert.equal(await page.locator('a[href="mailto:22560450@zju.edu.cn"]').count() >= 1, true);
@@ -95,6 +95,34 @@ test('all anchors and local assets resolve, and rendering makes no external requ
   assert.ok(result.externalTargets.every(link => link.secure));
   assert.deepEqual(errors, []);
   assert.deepEqual(requests.filter(url => !url.startsWith(origin)), [], 'No trackers, remote fonts, or remote embeds');
+});
+
+test('English benchmark post is discoverable and works on desktop and mobile', async t => {
+  const page = await openPage(t);
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  page.on('response', response => { if (response.status() >= 400) failures.push(response.url()); });
+  await page.locator('.page-nav a[href="#posts"]').click();
+  await page.locator('#posts article a').click();
+  assert.equal(new URL(page.url()).pathname, '/posts/benchmark-health/');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.match(await page.locator('h1').innerText(), /^Is Your Benchmark Still Measuring What Matters\?/);
+  assert.equal(await page.locator('.byline').innerText(), 'Baojie Wang');
+  assert.equal(await page.locator('.toc').evaluate(toc => toc.open), true);
+  const images = page.locator('.post img');
+  assert.equal(await images.count(), 11);
+  await images.evaluateAll(nodes => Promise.all(nodes.map(img => {
+    img.loading = 'eager';
+    return img.decode();
+  })));
+  assert.deepEqual(await page.locator('.toc a').evaluateAll(links => links.filter(link => !document.getElementById(link.hash.slice(1))).map(link => link.href)), []);
+  await page.locator('.toc a[href="#after-the-pass-how-to-evaluate-agent-traces"]').click();
+  assert.equal(new URL(page.url()).hash, '#after-the-pass-how-to-evaluate-agent-traces');
+  await page.waitForFunction(() => document.querySelector('.toc [aria-current]')?.hash.startsWith('#after-the-pass'));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForFunction(() => !document.querySelector('.toc').open);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepEqual(failures, []);
 });
 
 test('desktop uses a sticky left profile and a white reading column', async t => {
@@ -213,7 +241,7 @@ test('keyboard users can skip the sidebar and reach content', async t => {
 test('core content, navigation and paper fallback work with JavaScript disabled', async t => {
   const page = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   assert.equal(await page.locator('h1').textContent(), 'Baojie Wang');
-  assert.equal(await page.locator('main section').count(), 7);
+  assert.equal(await page.locator('main section').count(), 8);
   assert.equal(await page.locator('[data-paper-preview]').getAttribute('href'), 'assets/images/rolemotion-preview.png');
   assert.ok(await page.locator('a[href="https://arxiv.org/abs/2512.01582"]').count() >= 1);
   await page.locator('.page-nav a[href="#honors"]').click();

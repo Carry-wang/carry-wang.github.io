@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="840" height="420" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-labelledby="f1-title f1-desc">
+  <title id="f1-title">What a benchmark health check looks at</title>
+  <desc id="f1-desc">A conceptual overview of benchmark health work. A benchmark is examined along three lines. (1) Macro quality: how well it discriminates between models, how much headroom is left before saturation, and how widely it is adopted, estimated from public leaderboard results, as in the Benchmark Health Index. (2) A compact subset: a smaller question set used for fast iteration during model development, whose score distribution should still approximate the full set. (3) Trajectory analysis: why agents succeed or fail on individual tasks, attributing failures to task, environment, or model issues and screening successful runs for lucky passes. The three lines together yield a diagnosis: whether scores can still be trusted, and where the benchmark actually breaks.</desc>
+
+  <style>
+    .t-root { font-size: 15px; font-weight: 600; fill: #ffffff; }
+    .t-rsub { font-size: 10.5px; fill: #b9c7da; }
+    .t-name { font-size: 13.5px; font-weight: 600; fill: #16243b; }
+    .t-body { font-size: 11.2px; fill: #4a5462; }
+    .t-out  { font-size: 13px; font-weight: 600; fill: #1f4e56; }
+    .t-sub  { font-size: 10.3px; fill: #6b7480; }
+    .node   { fill: #f6f7f9; stroke: #d5dae1; stroke-width: 1; }
+    .link   { fill: none; stroke: #9aa4b0; stroke-width: 1.4; stroke-linejoin: round; }
+  </style>
+
+  <rect x="0.5" y="0.5" width="839" height="419" rx="8" fill="#ffffff" stroke="#e6e9ee"/>
+
+  <!-- Root -->
+  <rect x="24" y="178" width="140" height="64" rx="8" fill="#22406b"/>
+  <text class="t-root" x="94" y="206" text-anchor="middle">Benchmark</text>
+  <text class="t-rsub" x="94" y="224" text-anchor="middle">under audit</text>
+
+  <!-- Trunk and branches -->
+  <polyline class="link" points="164,210 196,210 196,94 216,94"/>
+  <polyline class="link" points="196,210 216,210"/>
+  <polyline class="link" points="196,210 196,326 216,326"/>
+  <circle cx="196" cy="210" r="2.8" fill="#9aa4b0"/>
+
+  <polyline class="link" points="412,94 446,94 446,326 412,326"/>
+  <polyline class="link" points="412,210 482,210"/>
+  <polygon points="482,206 489,210 482,214" fill="#9aa4b0"/>
+
+  <!-- Branch 1 -->
+  <rect class="node" x="216" y="62" width="196" height="64" rx="7"/>
+  <text class="t-name" x="230" y="86">1 · Macro quality</text>
+  <text class="t-body" x="230" y="104">Discrimination · saturation</text>
+  <text class="t-body" x="230" y="118">· adoption, from leaderboards</text>
+
+  <!-- Branch 2 -->
+  <rect class="node" x="216" y="178" width="196" height="64" rx="7"/>
+  <text class="t-name" x="230" y="202">2 · Compact subset</text>
+  <text class="t-body" x="230" y="220">Fewer questions per iteration;</text>
+  <text class="t-body" x="230" y="234">subset should track the full set</text>
+
+  <!-- Branch 3 -->
+  <rect class="node" x="216" y="294" width="196" height="64" rx="7"/>
+  <text class="t-name" x="230" y="318">3 · Trajectories</text>
+  <text class="t-body" x="230" y="336">Why runs succeed or fail;</text>
+  <text class="t-body" x="230" y="350">separate luck from real fixes</text>
+
+  <!-- Output -->
+  <rect x="490" y="152" width="326" height="116" rx="7" fill="#e6f1f2" stroke="#87aeae" stroke-width="1"/>
+  <text class="t-out" x="508" y="180">Diagnosis</text>
+  <text class="t-body" x="508" y="202">Are the scores still meaningful,</text>
+  <text class="t-body" x="508" y="218">and where does the benchmark</text>
+  <text class="t-body" x="508" y="234">actually break?</text>
+  <line x1="508" y1="246" x2="798" y2="246" stroke="#b9d2d3"/>
+  <text class="t-sub" x="508" y="259" fill="#5c7d7d">Feeds the next round of fixes</text>
+
+  <text class="t-sub" x="24" y="404">Conceptual overview: branch contents follow the survey as a whole, not any single method.</text>
+</svg>

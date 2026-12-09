@@ -4,7 +4,9 @@ A white-and-blue, two-column academic homepage for Baojie Wang, a Master's stude
 
 ## Publication status
 
-The public homepage is published at https://carry-wang.github.io/. Site changes pushed to `master` are deployed through GitHub Pages by the `Deploy academic homepage` workflow.
+The public homepage is published at https://carry-wang.github.io/. Site changes pushed to `master` are deployed through GitHub Pages by the `Deploy academic homepage` workflow. The workflow deploys the static `posts/` directory alongside the homepage.
+
+- [Is Your Benchmark Still Measuring What Matters?](https://carry-wang.github.io/posts/benchmark-health/) — a technical synthesis on benchmark audits, subset validation, and agent traces. Figure sources are linked in the article; images are served locally.
 
 ## Local preview
 

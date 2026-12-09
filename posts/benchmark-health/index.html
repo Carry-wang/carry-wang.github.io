@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Baojie Wang">
+  <meta name="description" content="How to audit benchmark quality, cut evaluation costs, and check whether a smaller test set still tells you what to improve.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Is Your Benchmark Still Measuring What Matters? Quality Audits, Smaller Test Sets, and Agent Traces">
+  <meta property="og:description" content="How to audit benchmark quality, cut evaluation costs, and check whether a smaller test set still tells you what to improve.">
+  <meta property="og:url" content="https://carry-wang.github.io/posts/benchmark-health/">
+  <meta property="article:published_time" content="2026-12-09">
+  <link rel="canonical" href="https://carry-wang.github.io/posts/benchmark-health/">
+  <link rel="icon" href="../../assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../post.css">
+  <script defer src="../post.js"></script>
+  <title>Is Your Benchmark Still Measuring What Matters? | Baojie Wang</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <a class="brand" href="../../">Baojie Wang</a>
+    <nav aria-label="Primary navigation">
+      <a href="../../#about">About</a>
+      <a href="../../#publications">Publications</a>
+      <a href="../../#posts" aria-current="true">Posts</a>
+      <a href="../../#experience">Experience</a>
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">
+    <article class="post">
+      <header class="post-header">
+        <p class="kicker">Technical Synthesis</p>
+        <h1>Is Your Benchmark Still Measuring What Matters? Quality Audits, Smaller Test Sets, and Agent Traces</h1>
+        <p class="byline"><a href="../../#about" rel="author">Baojie Wang</a></p>
+        <p class="post-meta"><time datetime="2026-12-09">December 9, 2026</time> · 16 min read</p>
+        <a class="cover-link" href="images/fig1.svg"><img class="cover" src="images/fig1.svg" width="840" height="420" alt="Three checks for a benchmark: audit measurement quality, validate the subset, and inspect agent traces." fetchpriority="high"></a>
+      </header>
+      <div class="post-grid">
+        <details class="toc" open>
+          <summary>On this page</summary>
+          <nav aria-label="Table of contents"><ul>
+            <li><a href="#introduction">Introduction</a></li>
+<li><a href="#where-a-benchmark-breaks-down">Where a Benchmark Breaks Down</a></li>
+<li><details class="toc-group"><summary><a href="#the-macro-check-up-discrimination-saturation-and-adoption">The Macro Check-Up: Discrimination, Saturation, and Adoption</a></summary><ul><li><a href="#the-macro-check-up-discrimination-saturation-and-adoption-bhi-a-health-score-for-the-whole-benchmark-ecosystem">BHI: A Health Score for the Whole Benchmark Ecosystem</a></li><li><a href="#the-macro-check-up-discrimination-saturation-and-adoption-benchmark2-from-rank-agreement-to-per-item-capability-hierarchy">Benchmark²: From Rank Agreement to Per-Item Capability Hierarchy</a></li><li><a href="#the-macro-check-up-discrimination-saturation-and-adoption-irt-decomposing-item-quality-into-estimable-parameters">IRT: Decomposing &quot;Item Quality&quot; into Estimable Parameters</a></li><li><a href="#the-macro-check-up-discrimination-saturation-and-adoption-saturation-index-how-long-does-a-benchmark-stay-useful">Saturation Index: How Long Does a Benchmark Stay Useful?</a></li><li><a href="#the-macro-check-up-discrimination-saturation-and-adoption-summary-every-health-metric-depends-on-a-reference-frame">Summary: Every Health Metric Depends on a Reference Frame</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#the-micro-audit-are-the-items-and-the-tests-correct">The Micro Audit: Are the Items and the Tests Correct?</a></summary><ul><li><a href="#the-micro-audit-are-the-items-and-the-tests-correct-swe-bench-verified-more-than-half-of-the-stuck-tasks-are-flawed">SWE-bench Verified: More Than Half of the Stuck Tasks Are Flawed</a></li><li><a href="#the-micro-audit-are-the-items-and-the-tests-correct-swe-bench-pro-its-replacement-needs-an-audit-too">SWE-Bench Pro: Its Replacement Needs an Audit Too</a></li><li><a href="#the-micro-audit-are-the-items-and-the-tests-correct-passing-every-test-correctly-resolving-the-issue">Passing Every Test ≠ Correctly Resolving the Issue</a></li><li><a href="#the-micro-audit-are-the-items-and-the-tests-correct-summary">Summary</a></li></ul></details></li>
+<li><details class="toc-group"><summary><a href="#redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion">Redundancy and Subset Pruning: How Much Can You Cut Without Distortion?</a></summary><ul><li><a href="#redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion-sae-estimating-redundancy-without-running-evaluations">SAE: Estimating Redundancy Without Running Evaluations</a></li><li><a href="#redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion-simba-using-only-the-model-task-score-matrix">SimBA: Using Only the Model × Task Score Matrix</a></li><li><a href="#redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion-sparseeval-sparse-optimization-over-a-per-item-response-matrix">SparseEval: Sparse Optimization over a Per-Item Response Matrix</a></li><li><a href="#redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion-comparing-the-three-approaches">Comparing the Three Approaches</a></li></ul></details></li>
+<li><a href="#the-open-question-subsets-keep-the-ranking-but-do-they-keep-the-decision">The Open Question: Subsets Keep the Ranking, but Do They Keep the Decision?</a></li>
+<li><details class="toc-group"><summary><a href="#after-the-pass-how-to-evaluate-agent-traces">After the Pass: How to Evaluate Agent Traces</a></summary><ul><li><a href="#after-the-pass-how-to-evaluate-agent-traces-agentlens-using-a-reference-graph-to-identify-lucky-passes">AgentLens: Using a Reference Graph to Identify Lucky Passes</a></li><li><a href="#after-the-pass-how-to-evaluate-agent-traces-trace-evidence-auditing-without-reference-trajectories">TRACE: Evidence Auditing Without Reference Trajectories</a></li><li><a href="#after-the-pass-how-to-evaluate-agent-traces-anthropic-scoring-outcomes-and-trajectories-separately">Anthropic: Scoring Outcomes and Trajectories Separately</a></li></ul></details></li>
+<li><a href="#a-practical-checklist">A Practical Checklist</a></li>
+<li><a href="#limits-and-open-problems">Limits and Open Problems</a></li>
+<li><details class="toc-group"><summary><a href="#literature-map">Literature Map</a></summary><ul><li><a href="#literature-map-benchmark-health-and-measurement-quality">Benchmark Health and Measurement Quality</a></li><li><a href="#literature-map-item-and-test-correctness">Item and Test Correctness</a></li><li><a href="#literature-map-redundancy-analysis-and-subset-pruning">Redundancy Analysis and Subset Pruning</a></li><li><a href="#literature-map-agent-trajectory-evaluation">Agent Trajectory Evaluation</a></li></ul></details></li>
+<li><a href="#references">References</a></li>
+          </ul></nav>
+        </details>
+        <div class="post-body">
+<span id="introduction"></span><p class="deck">A benchmark can stop separating strong models, reject valid fixes, or reward patches that pass by chance. This survey looks at how to audit those failures, what smaller test sets preserve, and what agent traces reveal that pass rates do not.</p>
+<p>Suppose two coding agents tie on a benchmark. One may have fixed more issues correctly, only to be penalized by tests that require a particular implementation. The other may have benefited from tests that overlook regressions. And if most tasks are already solved by both agents, the remaining score difference may turn on just a few items. The leaderboard alone cannot tell these cases apart.</p>
+<p>These problems shape real research and development decisions. Pick a model on a saturated benchmark and the gap between models may be nothing but noise. When bad items are common, "the solve rate is stuck" may mean the items are broken, not that the model has hit a ceiling. Filter training trajectories by pass rate and the lucky passes slip into your demonstration data too.</p>
+<p>This article starts from four questions:</p>
+<ul>
+<li><strong>Can it still tell models apart?</strong> (saturation, discrimination, adoption)</li>
+<li><strong>Are the items and their tests correct?</strong> (specification defects, over-strict or under-specified tests, contamination)</li>
+<li><strong>Which items keep measuring the same thing?</strong> (redundancy analysis and subset pruning)</li>
+<li><strong>Once a task is passed, was the process any good?</strong> (agent trajectory evaluation)</li>
+</ul>
+<aside aria-labelledby="tldr" class="note"><h2 id="tldr">TL;DR</h2><ul>
+<li><strong>Popular is not the same as healthy:</strong> the Benchmark Health Index (BHI) computes an aggregate health score for 158 benchmarks from public leaderboard results. HLE ranks 1st at 0.6846; GSM8K scores only 0.2199, ranking 140th, with a saturation-resistance component of just 0.0865.</li>
+<li><strong>Bad items masquerade as model bottlenecks:</strong> OpenAI re-reviewed the 138 SWE-bench Verified tasks that o3 still could not solve reliably in 64 attempts and found substantive specification or test defects in 59.4% of them. On the 731 public tasks of SWE-Bench Pro, two independent review tracks also flagged 27.4%–34.1% as problematic.</li>
+<li><strong>Passing the tests is not the same as fixing the issue:</strong> an ICSE 2026 study estimates that roughly 11% of "successful patches" are in fact wrong, inflating SWE-bench resolve rates by 6.4 percentage points on average.</li>
+<li><strong>More items do not mean more information:</strong> for the strong-model group, the 1,000 items IRT selected by Fisher information reached a Kendall τ of 0.9048 against the Arena ranking, while both the full set and a random 1,000 items scored only 0.2381.</li>
+<li><strong>The evidence that subsets "work" is mostly evidence about rankings:</strong> SAE, SimBA, and SparseEval all shrink question banks substantially while preserving scores or orderings. Whether a subset still points model optimization in the right direction has yet to be tested directly.</li>
+<li><strong>Pass rate alone misses lucky passes:</strong> AgentLens flags 10.7% of 1,136 test-passing trajectories as Lucky Passes; TRACE finds three agents that all score 52%–53% overall yet differ markedly in process quality.</li>
+</ul></aside>
+
+<h2 id="where-a-benchmark-breaks-down">Where a Benchmark Breaks Down</h2>
+<p>Start by laying out the failure modes. Each class below has a matching diagnostic method, but every method leans on some <strong>reference frame</strong>, a theme that will recur throughout.</p>
+<div aria-label="Table: Failure layer" class="table-frame" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Failure layer</th>
+<th scope="col">Typical symptom</th>
+<th scope="col">Diagnostic method</th>
+<th scope="col">Reference frame it relies on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global saturation</td>
+<td>Top-model scores cluster near the ceiling</td>
+<td>BHI, Saturation Index</td>
+<td>The current model ecosystem and public reporting habits</td>
+</tr>
+<tr>
+<td>Measurement quality</td>
+<td>Rankings clash with comparable benchmarks; items fail to separate models</td>
+<td>Benchmark², IRT</td>
+<td>Other benchmarks, the large-vs-small model hierarchy, Arena rankings</td>
+</tr>
+<tr>
+<td>Item correctness</td>
+<td>Ambiguous specifications; tests too strict or missing coverage</td>
+<td>Human review, investigation agents, PatchDiff</td>
+<td>Engineer judgment, reference patches</td>
+</tr>
+<tr>
+<td>Information redundancy</td>
+<td>Different items or benchmarks test the same capability</td>
+<td>SAE features, performance matrices, sparse optimization</td>
+<td>Internal features of a reference model or historical response records</td>
+</tr>
+<tr>
+<td>Invisible process</td>
+<td>Passing by chance scores the same as genuinely solving</td>
+<td>AgentLens, TRACE, layered graders</td>
+<td>Reference trajectories, LLM review, human calibration</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-macro-check-up-discrimination-saturation-and-adoption">The Macro Check-Up: Discrimination, Saturation, and Adoption</h2>
+<h3 id="the-macro-check-up-discrimination-saturation-and-adoption-bhi-a-health-score-for-the-whole-benchmark-ecosystem">BHI: A Health Score for the Whole Benchmark Ecosystem</h3>
+<p>The <a href="https://arxiv.org/html/2602.11674v3"><em>Benchmark Health Index</em></a> begins from a simple observation: many benchmarks have already been pushed close to perfect scores, yet people keep using them. Heavy use does not mean a benchmark can still tell models apart. The authors set out to build a low-cost health metric that covers the whole ecosystem.</p>
+<figure><a aria-label="Open Figure 1 at full size" href="images/fig2.png"><img alt="The BHI framework" decoding="async" height="661" loading="lazy" src="images/fig2.png" width="1341"/></a><figcaption>Figure 1. BHI aggregates public leaderboard results and combines three dimensions: discrimination, saturation resistance, and adoption. <a href="https://arxiv.org/html/2602.11674v3">Benchmark Health Index</a>.</figcaption></figure>
+
+<p>BHI does not re-run any models; it only aggregates published leaderboard scores, with a main sample covering 117 models and 158 benchmarks. The three dimensions are:</p>
+<ul>
+<li><strong>Discrimination:</strong> how many model pairs are separated by a margin above a threshold, and how wide the P90–P10 spread of scores is.</li>
+<li><strong>Saturation resistance:</strong> how far scores remain from a perfect score after capability weighting, and how much headroom a 30-day projection from past score trends leaves.</li>
+<li><strong>Adoption:</strong> the capability-weighted share of models that report a given score, square-rooted.</li>
+</ul>
+<p>One design choice deserves attention: when estimating model capability, the benchmark under audit is excluded (leave-one-benchmark-out, LOBO). This prevents a benchmark from being used to justify its own importance through its own scores.</p>
+<p>In the paper's leaderboard snapshot, HLE has a BHI of <strong>0.6846</strong>, ranking 1st; GSM8K scores <strong>0.2199</strong>, ranking 140th, with its saturation-resistance component down to <strong>0.0865</strong>.</p>
+<p>That said, the composite score depends heavily on the current model ecosystem and reporting habits. High adoption does not imply high scientific quality, and fast saturation only means the ceiling is approaching; it alone cannot establish that data leakage has occurred.</p>
+<h3 id="the-macro-check-up-discrimination-saturation-and-adoption-benchmark2-from-rank-agreement-to-per-item-capability-hierarchy">Benchmark²: From Rank Agreement to Per-Item Capability Hierarchy</h3>
+<p><a href="https://arxiv.org/abs/2601.03986"><em>Benchmark²</em></a> asks the same question but draws on finer-grained data. Across 15 benchmarks and 11 models (from 4 model families), it combines three kinds of metrics:</p>
+<ol>
+<li><strong>Consistency:</strong> whether model rankings agree with those of other benchmarks in the same domain.</li>
+<li><strong>Discrimination:</strong> whether the benchmark separates models' scores; at the item level, how much each item contributes to that separation.</li>
+<li><strong>Capability-hierarchy consistency:</strong> whether within-family large and small models behave on individual items as expected, that is, whether the large model solves the items the small model solves.</li>
+</ol>
+<figure><a aria-label="Open Figure 2 at full size" href="images/fig3.png"><img alt="The Benchmark² method" decoding="async" height="988" loading="lazy" src="images/fig3.png" width="1598"/></a><figcaption>Figure 2. In Benchmark², the effect of the selection ratio on rank τ, rank stability, and DS; the dashed line marks the point where 35% of items are retained. <a href="https://arxiv.org/abs/2601.03986">Benchmark²</a>.</figcaption></figure>
+
+<p>Keeping only 35% of items by these metrics yields a global Kendall τ of 0.93, versus 0.91±0.04 for a random subset of the same size; rank stability rises from 0.59±0.02 (random) to 0.69.</p>
+<p>τ rises only from 0.91 to 0.93, a modest gain. Both core assumptions are also fragile. "Agreement with other benchmarks" may simply mean everyone shares the same bias, and "large models should outperform small ones" is not absolute: a large model missing one item does not mean the item is broken. The method also requires per-item response records.</p>
+<h3 id="the-macro-check-up-discrimination-saturation-and-adoption-irt-decomposing-item-quality-into-estimable-parameters">IRT: Decomposing "Item Quality" into Estimable Parameters</h3>
+<p><a href="https://arxiv.org/abs/2505.15055"><em>Lost in Benchmarks?</em></a> (AAAI 2026) borrows item response theory (IRT) from psychometrics. Treat LLMs as examinees and each sample as a test item, and you can estimate simultaneously:</p>
+<ul>
+<li><strong>Ability:</strong> how strong a model is;</li>
+<li><strong>Difficulty:</strong> how hard an item is;</li>
+<li><strong>Discrimination:</strong> whether an item separates models of different ability;</li>
+<li><strong>Guessing:</strong> whether weak models can sometimes get an item right by chance.</li>
+</ul>
+<p>The authors collected responses from 12 models on 41,871 items across 11 benchmarks and used a neural network to fit the four IRT item parameters, diagnosing measurement defects in current benchmarks and then selecting high-value items by Fisher information.</p>
+<figure><a aria-label="Open Figure 3 at full size" href="images/fig4.png"><img alt="The IRT method" decoding="async" height="878" loading="lazy" src="images/fig4.png" width="1444"/></a><figcaption>Figure 3. Distributions across benchmarks: four IRT item parameters (difficulty, discrimination, guessing rate, and feasibility), plus LEH and Fisher information. <a href="https://arxiv.org/abs/2505.15055">Lost in Benchmarks?</a>.</figcaption></figure>
+
+<p>The results make the case that "more items do not mean more information":</p>
+<div aria-label="Table: Model group" class="table-frame" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Model group</th>
+<th scope="col">Baseline τ</th>
+<th scope="col">Fisher Top 1000 τ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strong models only</td>
+<td>0.2381 (identical for the full set and a random 1,000)</td>
+<td><strong>0.9048</strong></td>
+</tr>
+<tr>
+<td>With weak models added</td>
+<td>0.6444 (identical for the full set and a random 1,000)</td>
+<td>0.6889</td>
+</tr>
+</tbody>
+</table></div>
+<p>(τ is the Kendall rank correlation with the Chatbot Arena ordering.)</p>
+<p>But the gain is pronounced only for the strong-model group and shrinks considerably once weak models are included. The reference frame is also debatable: Arena reflects human preference, not a ground truth of objective capability. Moreover, calibrating on only 12 models, the unidimensional monotonicity assumption, and the fitting cost all constrain extrapolation. A high guessing parameter is not equivalent to data contamination either.</p>
+<h3 id="the-macro-check-up-discrimination-saturation-and-adoption-saturation-index-how-long-does-a-benchmark-stay-useful">Saturation Index: How Long Does a Benchmark Stay Useful?</h3>
+<p><a href="https://proceedings.mlr.press/v306/akhtar26a.html"><em>When AI Benchmarks Plateau</em></a> (Akhtar et al., ICML 2026) proposes the Saturation Index to quantify saturation and analyzes which design factors extend a benchmark's useful lifetime. Of 60 benchmarks, <strong>29</strong> are highly or extremely saturated. The index measures a benchmark's overall ability to separate current frontier models and complements the saturation-resistance dimension of BHI.</p>
+<h3 id="the-macro-check-up-discrimination-saturation-and-adoption-summary-every-health-metric-depends-on-a-reference-frame">Summary: Every Health Metric Depends on a Reference Frame</h3>
+<div aria-label="Table: Method" class="table-frame" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th scope="col">Input data</th>
+<th scope="col">Reference frame</th>
+<th scope="col">Main risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BHI</td>
+<td>Public leaderboard scores</td>
+<td>Model capability estimated from other benchmarks (LOBO)</td>
+<td>Influenced by the model ecosystem and reporting habits</td>
+</tr>
+<tr>
+<td>Benchmark²</td>
+<td>Per-item response records</td>
+<td>Rankings of domain benchmarks; the large-vs-small hierarchy</td>
+<td>Shared bias; hierarchy assumptions do not always hold</td>
+</tr>
+<tr>
+<td>IRT</td>
+<td>Per-item response records</td>
+<td>Arena rankings</td>
+<td>Human preference ≠ ground-truth capability; few calibration models</td>
+</tr>
+<tr>
+<td>Saturation Index</td>
+<td>Frontier-model scores</td>
+<td>The current frontier</td>
+<td>Reflects overall discrimination only</td>
+</tr>
+</tbody>
+</table></div>
+<p>All of these methods judge benchmarks against a reference frame, which may be other benchmarks, the large-vs-small model hierarchy, or Arena rankings. <strong>When the reference frame is itself biased, the subsets it selects amplify that bias.</strong></p>
+<h2 id="the-micro-audit-are-the-items-and-the-tests-correct">The Micro Audit: Are the Items and the Tests Correct?</h2>
+<p>Macro metrics can only tell you whether a benchmark is still useful. To determine whether a frozen score reflects a weak model or broken items, you have to inspect items one by one. The work below all targets the SWE-bench family: for real-world repository tasks, both the specification and the tests come from the original PR, which is exactly where such problems are most likely to arise.</p>
+<h3 id="the-micro-audit-are-the-items-and-the-tests-correct-swe-bench-verified-more-than-half-of-the-stuck-tasks-are-flawed">SWE-bench Verified: More Than Half of the Stuck Tasks Are Flawed</h3>
+<p>In <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"><em>Why SWE-bench Verified no longer measures frontier coding capabilities</em></a>, OpenAI notes that the top score on Verified rose only from 74.9% to 80.9% over the previous six months. That raises the question: are the remaining unsolved tasks beyond current model capability, or are the tasks themselves broken? Conversely, a model that passes an underspecified task is not necessarily reasoning better.</p>
+<p>They selected the <strong>138 tasks</strong> that o3 still could not solve consistently across 64 runs, with each task reviewed independently by at least six engineers who examined both the specification and the tests. They also ran memory probes, checking whether a model could recite original-task details or reference patches not present in the current input as evidence of prior exposure to the task. In addition, they built an automated red-teaming framework to screen for contamination, testing whether models could complete tasks when context was withheld.</p>
+<figure><a aria-label="Open Figure 4 at full size" href="images/fig5.svg"><img alt="SWE-bench Verified audit" decoding="async" height="660" loading="lazy" src="images/fig5.svg" width="820"/></a><figcaption>Figure 4. The contamination probe pipeline: a probe agent constructs the prompt, an LLM judge decides whether the model's response contains task information not provided in that turn, and the result is then classified by contamination level and reviewed by humans. <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">Redrawn from OpenAI’s Verified audit</a>.</figcaption></figure>
+
+<p>The result: <strong>59.4%</strong> of this deliberately selected set of hard-to-solve tasks had substantive specification or test defects. That is not an estimate for Verified as a whole. The defects fell mainly into two categories:</p>
+<ul>
+<li><strong>Over-strict tests (35.5%):</strong> the tests lock in a particular implementation the specification never required. In essence, one way of writing the reference implementation is mistaken for a necessary condition of the task.</li>
+<li><strong>Tests beyond the specification (18.8%):</strong> the tests check for extra functionality the specification never mentions. In essence, the task description is incomplete, and the model is asked to solve a problem it does not know it has.</li>
+</ul>
+<p>Every model tested also showed signs, on some tasks, of possibly having seen the original task during training.</p>
+<h3 id="the-micro-audit-are-the-items-and-the-tests-correct-swe-bench-pro-its-replacement-needs-an-audit-too">SWE-Bench Pro: Its Replacement Needs an Audit Too</h3>
+<p>OpenAI subsequently recommended SWE-Bench Pro as a replacement for Verified in February. <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/"><em>Separating signal from noise in coding evaluations</em></a> pushes further: can Pro's tests admit different valid solutions, and can they block incomplete fixes?</p>
+<figure><a aria-label="Open Figure 5 at full size" href="images/fig6.png"><img alt="SWE-Bench Pro audit pipeline" decoding="async" height="500" loading="lazy" src="images/fig6.png" width="1135"/></a><figcaption>Figure 5. The SWE-Bench Pro quality-audit pipeline: automated triage followed by two review tracks, investigation-agent review and engineer review. <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">OpenAI’s SWE-Bench Pro audit</a>.</figcaption></figure>
+
+<p>The process is: an automated triage pass over specifications, tests, and existing submissions, followed by two review tracks. In one, investigation agents enter the repository to read code and run tests, with researchers making the final call; in the other, five software engineers review tasks independently, first examining the original materials and then consulting the automated analysis. Problems fall into four categories: <strong>misleading specifications, incomplete requirements, over-strict tests, and missed coverage</strong>.</p>
+<div aria-label="Table: Stage" class="table-frame" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Stage</th>
+<th scope="col">Tasks</th>
+<th scope="col">Share of 731 public tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Suspected bad tasks flagged by automated triage</td>
+<td>286</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Flagged by the investigation-agent track</td>
+<td>200</td>
+<td>27.4%</td>
+</tr>
+<tr>
+<td>Flagged by the engineer track</td>
+<td>249</td>
+<td>34.1%</td>
+</tr>
+<tr>
+<td>"Missed coverage" as the leading problem (human vs. agent)</td>
+<td>—</td>
+<td>9.4% vs. 4.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Human reviewers were more likely to rank missed coverage as the leading problem. OpenAI also withdrew its earlier recommendation of the original SWE-Bench Pro in this article.</p>
+<h3 id="the-micro-audit-are-the-items-and-the-tests-correct-passing-every-test-correctly-resolving-the-issue">Passing Every Test ≠ Correctly Resolving the Issue</h3>
+<p><a href="https://software-lab.org/publications/icse2026_SWE-bench-correctness.pdf"><em>Are "Solved Issues" in SWE-bench Really Solved Correctly?</em></a> (ICSE 2026) focuses on another kind of missed coverage: a patch passes the tests from the original PR but may break other functionality in the repository, or may fix only the most conspicuous error.</p>
+<p>The authors propose PatchDiff: an LLM analyzes the differences between an agent's patch and the human reference patch and generates targeted tests that expose behavioral disagreements between the two, surfacing errors the original tests never caught.</p>
+<figure><a aria-label="Open Figure 6 at full size" href="images/fig7.svg"><img alt="PatchDiff" decoding="async" height="640" loading="lazy" src="images/fig7.svg" width="820"/></a><figcaption>Figure 6. PatchDiff differential testing: the same test is generated against the agent patch and the reference patch; if the results diverge, the patch is suspect. <a href="https://software-lab.org/publications/icse2026_SWE-bench-correctness.pdf">Redrawn from PatchDiff</a>.</figcaption></figure>
+
+<p>The findings build up in layers:</p>
+<ol>
+<li>Running only the repository's full developer test suite already revealed that <strong>7.8%</strong> of patches previously judged correct were wrong;</li>
+<li>PatchDiff went on to find that <strong>29.6%</strong> of successful patches differed behaviorally from the reference patch, and manual verification of a sample confirmed that <strong>28.6%</strong> of those were genuine errors;</li>
+<li>Taken together, the authors estimate that roughly <strong>11%</strong> of successful patches are actually wrong, inflating SWE-bench resolve rates by <strong>6.4 percentage points</strong> on average.</li>
+</ol>
+<p>A large number of behavioral differences cannot be definitively judged correct or incorrect, which itself indicates that task requirements are described too loosely.</p>
+<h3 id="the-micro-audit-are-the-items-and-the-tests-correct-summary">Summary</h3>
+<p>Specification defects, over-strict tests, missed coverage, and data contamination all push scores away from true capability, and not always in the same direction: over-strict tests depress scores, missed coverage inflates them, and contamination makes scores look better than they are. <strong>When scores stall, check the items first before concluding that a model has hit its ceiling.</strong></p>
+<h2 id="redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion">Redundancy and Subset Pruning: How Much Can You Cut Without Distortion?</h2>
+<p>Once the items are sound, the next practical question is cost: running the full set is expensive. If many items test the same capability, a small subset can stand in for the whole. The three approaches below start from a model's internal features, a historical score matrix, and per-item responses, respectively.</p>
+<h3 id="redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion-sae-estimating-redundancy-without-running-evaluations">SAE: Estimating Redundancy Without Running Evaluations</h3>
+<p><a href="https://aclanthology.org/2026.emnlp-main.1284/"><em>Do Benchmarks Measure the Same Thing?</em></a> (EMNLP 2026 Oral) aims to avoid the cost of "first run a batch of models over every item." It has a single reference model read the items and extracts sparse autoencoder (SAE) activation features:</p>
+<ul>
+<li><strong>Within-bank redundancy:</strong> whether feature coverage saturates quickly;</li>
+<li><strong>Cross-bank redundancy:</strong> the degree of feature overlap between different question banks;</li>
+<li><strong>Compact item selection:</strong> preserving the original bank's feature-frequency distribution as closely as possible.</li>
+</ul>
+<p>Across 17 benchmarks, the redundancy estimated from SAE features had a Spearman correlation of about <strong>0.85</strong> with the study’s performance-based measure of redundancy. Across 8 benchmarks, after controlling for general capability as represented by MMLU, feature overlap still had a Pearson correlation of about <strong>0.755</strong> with performance similarity.</p>
+<p>This genuinely eliminates the upfront cost of running many models. But "evaluation-free" still requires forward inference from a reference model and a ready-made SAE. More importantly, feature overlap is not item duplication, and it does not follow directly that "deleting a benchmark is harmless."</p>
+<h3 id="redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion-simba-using-only-the-model-task-score-matrix">SimBA: Using Only the Model × Task Score Matrix</h3>
+<p><a href="https://arxiv.org/abs/2510.17998"><em>SimBA</em></a> (EMNLP 2025 Findings) takes a different route: it looks at neither the item text nor the model's internals, relying solely on an existing "model × task" historical score matrix. It selects representative sub-datasets using dataset similarity and a greedy set-cover algorithm, then validates the subset through the correlation of model average win rates and through predictions of unseen models' scores.</p>
+<figure><a aria-label="Open Figure 7 at full size" href="images/fig8.png"><img alt="SimBA" decoding="async" height="748" loading="lazy" src="images/fig8.png" width="1318"/></a><figcaption>Figure 7. SimBA's three stages: comparing datasets and models (Stalk), selecting representative sub-datasets (Prowl), and predicting the remaining scores from the subset (Pounce). <a href="https://arxiv.org/abs/2510.17998">SimBA</a>.</figcaption></figure>
+
+<p>Selecting 1/16 of the sub-datasets on HELM, 1/58 on MMLU, and 21/74 on BigBenchLite is enough to reach the coverage level the authors define as above 95%. Coverage here refers to coverage of the original score information, not accuracy.</p>
+<h3 id="redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion-sparseeval-sparse-optimization-over-a-per-item-response-matrix">SparseEval: Sparse Optimization over a Per-Item Response Matrix</h3>
+<p><a href="https://arxiv.org/abs/2602.07909"><em>SparseEval</em></a> (ICLR 2026) performs sparse optimization directly on the historical per-item response matrix, selecting representative items and learning a set of weights that iteratively approximate estimates over the full question bank. The paper reports that it maintains low estimation error and high Kendall τ after substantial reductions in item count. It is also the baseline the SAE paper explicitly compares against. Collecting historical per-item responses carries hidden costs, though, and whether it remains stable for new model families or stronger models still needs to be tested.</p>
+<h3 id="redundancy-and-subset-pruning-how-much-can-you-cut-without-distortion-comparing-the-three-approaches">Comparing the Three Approaches</h3>
+<div aria-label="Table: Method" class="table-frame" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th scope="col">What it needs</th>
+<th scope="col">Selection unit</th>
+<th scope="col">Strengths</th>
+<th scope="col">Hidden costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SAE redundancy analysis</td>
+<td>Reference model + existing SAE</td>
+<td>Item / benchmark</td>
+<td>No need to run many models</td>
+<td>Feature overlap ≠ capability duplication</td>
+</tr>
+<tr>
+<td>SimBA</td>
+<td>Model × task score matrix</td>
+<td>Sub-dataset</td>
+<td>Only external scores needed; lightest option</td>
+<td>Coarse granularity; depends on the historical model distribution</td>
+</tr>
+<tr>
+<td>SparseEval</td>
+<td>Model × item response matrix</td>
+<td>Items + weights</td>
+<td>High estimation accuracy</td>
+<td>Requires per-item history; extrapolation is uncertain</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three share one idea: <strong>items with similar features or behavior most likely test the same capability, so deduplicating on that basis can relieve evaluation costs.</strong></p>
+<h2 id="the-open-question-subsets-keep-the-ranking-but-do-they-keep-the-decision">The Open Question: Subsets Keep the Ranking, but Do They Keep the Decision?</h2>
+<p>Taken together, the work above falls into roughly two classes:</p>
+<ol>
+<li><strong>Scoring benchmarks</strong>, to determine which benchmarks and which items are still effective;</li>
+<li><strong>Pruning benchmarks</strong>, to obtain evaluation results close to the full set from a small subset.</li>
+</ol>
+<p>The second class has a frequently overlooked problem. The current case that "a subset can replace the full set" rests almost entirely on <strong>small score changes</strong> and <strong>stable relative model positions</strong>, for example Kendall τ, estimation error, and coverage. But evaluation's role in R&amp;D is not just ranking; it must also tell us <strong>where to optimize next</strong>.</p>
+<p>Consider a case: two checkpoints rank consistently on the full set and the subset, but a regression in some capability dimension visible on the full set disappears from the subset because the items that would have exposed it were removed. The ranking is unchanged, but the diagnostic information is gone. The better question, then, is:</p>
+<blockquote>
+<p>Can the decision information from a subset (which capability is regressing, which classes of items are failing more often) point model optimization in a direction as accurate as the full set would?</p>
+</blockquote>
+<p>I would test this by treating the subset as a tool for choosing an intervention. Freeze the subset before evaluating a new model family. Use it to choose among candidate checkpoints, training recipes, or harness changes, then replay that decision on the full set. Report three things separately: whether the same option wins, which capability regressions the subset misses, and how much full-set performance you give up by following the subset’s recommendation. Compare against a stratified random subset at the same evaluation budget. A subset can be excellent for tracking a leaderboard and still be the wrong tool for deciding what to fix next.</p>
+<h2 id="after-the-pass-how-to-evaluate-agent-traces">After the Pass: How to Evaluate Agent Traces</h2>
+<p>Everything so far has concerned whether final scores can be trusted. For agent tasks there is an additional layer: of two agents that both pass the tests, one finds the root cause, fixes it, and re-verifies, while the other tries repeatedly and happens to hand in a patch that passes. Both count as successes on the leaderboard. If these successful trajectories are to serve as training demonstrations, pass or fail alone is clearly not enough.</p>
+<h3 id="after-the-pass-how-to-evaluate-agent-traces-agentlens-using-a-reference-graph-to-identify-lucky-passes">AgentLens: Using a Reference Graph to Identify Lucky Passes</h3>
+<p><a href="https://arxiv.org/abs/2605.12925v5"><em>AgentLens</em></a> classifies actions by intent into <strong>Exploration, Implementation, Verification, and Orchestration</strong> (EIVO). The labeler uses trajectory history, not just tool names. The method merges multiple passing trajectories for the same task into a prefix tree acceptor (PTA): shared prefixes merge, while different approaches remain as branches. It then compares new trajectories with this reference to identify waste and deviations such as blind retries or skipped verification.</p>
+<figure><a aria-label="Open Figure 8 at full size" href="images/fig9.png"><img alt="AgentLens" decoding="async" height="870" loading="lazy" src="images/fig9.png" width="2064"/></a><figcaption>Figure 8. The AgentLens pipeline: collect trajectories, parse states, label intent stages, build and merge the PTA reference graph, and finally analyze and visualize. <a href="https://arxiv.org/abs/2605.12925v5">AgentLens</a>.</figcaption></figure>
+
+<p>The authors ran 8 models on 60 SWE-bench Verified tasks in OpenHands and ultimately scored the 47 tasks that had enough reference trajectories. Of 1,136 test-passing trajectories, <strong>122 (10.7%)</strong> were flagged as Lucky Passes for low process scores. The two most common patterns, repeated trial and error and incomplete fixes, together account for 68%. This also affects model comparisons: GPT-4o ranks 8th by pass rate, but averaged over only its successful cases, it ranks 3rd by process score.</p>
+<p>The method has two limitations. First, it holds that successful trajectories are not necessarily high quality, yet it builds its quality reference from successful trajectories; on hard frontier tasks, correct trajectories are hard to come by, and the method breaks down. Second, similarity to a reference trajectory does not equal high execution quality: departing from the reference path may reflect a more efficient strategy, and repeated exploration may be effective self-correction. Indeed, <strong>12.3%</strong> of Lucky Passes were mislabeled precisely because their approach differed from the reference trajectories.</p>
+<h3 id="after-the-pass-how-to-evaluate-agent-traces-trace-evidence-auditing-without-reference-trajectories">TRACE: Evidence Auditing Without Reference Trajectories</h3>
+<p><a href="https://arxiv.org/abs/2510.02837v3"><em>Beyond the Final Answer</em></a> (ICML 2026) takes a different tack: the same task can have many valid approaches, so there is no need to first label every correct path. TRACE abandons comparison against a canonical trajectory and instead changes what the LLM judge receives: every tool call an agent makes, with its arguments and returned results, is recorded in an evidence store, and a reviewing model then checks three things:</p>
+<ol>
+<li><strong>Efficiency:</strong> looking back after a correct answer, how much of the collected evidence was actually necessary to reach it;</li>
+<li><strong>Hallucination:</strong> step-by-step, whether the agent's stated reasoning drew conclusions where the evidence was insufficient;</li>
+<li><strong>Adaptability:</strong> after a tool reports itself unavailable, whether the next step recognizes the failure and switches to a sensible alternative.</li>
+</ol>
+<figure><a aria-label="Open Figure 9 at full size" href="images/fig10.png"><img alt="TRACE" decoding="async" height="766" loading="lazy" src="images/fig10.png" width="2036"/></a><figcaption>Figure 9. TRACE first builds an evidence store, then reviews efficiency, hallucination, and adaptability. <a href="https://arxiv.org/abs/2510.02837v3">TRACE</a>.</figcaption></figure>
+
+<p>The authors first inject problems such as redundant calls and unsupported inferences into existing trajectories, then check whether the reviewer catches them. On Meta-GTA, with GPT-4.1 as the reviewer for both, TRACE judged step redundancy correctly <strong>94.24%</strong> of the time, versus <strong>81.45%</strong> for reading the full log directly.</p>
+<p>Evaluating 9 agents with TRACE, Qwen-72B, GPT-4.1, and o3-mini all score 52%–53% overall, yet their processes differ: when correct, Qwen-72B's share of necessary steps is slightly higher than GPT-4.1's; o3-mini has few evidence-unsupported steps, but after a tool becomes unavailable, only <strong>62.5%</strong> of its next steps are sensible adjustments.</p>
+<p>AgentLens takes reference trajectories for the same task as its comparison, whereas TRACE examines only the trajectory's own evidence, making it easier to apply to new tasks, though it still depends on a reviewer model. It is better suited to locating problems than to producing rankings directly.</p>
+<h3 id="after-the-pass-how-to-evaluate-agent-traces-anthropic-scoring-outcomes-and-trajectories-separately">Anthropic: Scoring Outcomes and Trajectories Separately</h3>
+<p>The Anthropic engineering team's <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents"><em>Demystifying evals for AI agents</em></a> answers the same question from an industry-practice perspective. Agents reason across turns, call tools, and change environment state, so <strong>actual outcomes</strong> and <strong>execution traces</strong> must be assessed separately. Graders fall into three types:</p>
+<div aria-label="Table: Grading approach" class="table-frame" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Grading approach</th>
+<th scope="col">Concrete methods</th>
+<th scope="col">Strengths</th>
+<th scope="col">Weaknesses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code-based</td>
+<td>Unit tests, tool-call checks, static analysis</td>
+<td>Objective, low cost, reproducible</td>
+<td>Struggles with complex behavior</td>
+</tr>
+<tr>
+<td>Model-based</td>
+<td>LLM judges, rubric scoring, pairwise comparison</td>
+<td>Flexible, scalable</td>
+<td>Judge bias</td>
+</tr>
+<tr>
+<td>Human-based</td>
+<td>Expert review, manual sampling</td>
+<td>Handles complex semantics</td>
+<td>Costly and slow</td>
+</tr>
+</tbody>
+</table></div>
+<p>The principle: prefer deterministic programs wherever they can decide; route complex behaviors that programs cannot adjudicate to an LLM judge, calibrated with human evaluation. Emphasis also differs by agent type:</p>
+<ul>
+<li><strong>Coding agents:</strong> primarily unit tests, adding other dimensions as needed;</li>
+<li><strong>Conversational agents:</strong> primarily evaluation of the interaction process;</li>
+<li><strong>Research agents:</strong> factual correctness, information coverage, strength of evidential support, and source quality;</li>
+<li><strong>Computer-use agents:</strong> the actual state of applications, the filesystem, or the database.</li>
+</ul>
+<figure><a aria-label="Open Figure 10 at full size" href="images/fig11.svg"><img alt="Anthropic grader design" decoding="async" height="520" loading="lazy" src="images/fig11.svg" width="820"/></a><figcaption>Figure 10. Attributing evaluation failures: causes split into model, harness, task, and grader, each pointing to a different fix. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Adapted from Anthropic’s guide to agent evals</a>.</figcaption></figure>
+
+<p>All three case studies in the article show that <strong>the evaluation setup itself changes the score</strong>:</p>
+<ul>
+<li><strong>CORE-Bench:</strong> Opus 4.5 initially scored 42%, rising to 95% after evaluation issues were fixed and the harness's restrictions on the agent were relaxed. The model did not get stronger; the evaluation setup changed.</li>
+<li><strong>Terminal-Bench:</strong> some tasks require writing a script without saying where it should go, while the tests require the script at a specific path. An agent that implements the functionality correctly can still be marked as failed.</li>
+<li><strong>METR:</strong> some tasks ask for performance to be optimized to a given threshold, yet the grader requires <strong>exceeding</strong> it. A model that follows instructions strictly may fail.</li>
+</ul>
+<h2 id="a-practical-checklist">A Practical Checklist</h2>
+<p>Putting the above together yields a checklist for using or building a benchmark:</p>
+<ul>
+<li><strong>Check health before checking scores.</strong> Before basing a decision on a benchmark, look at its discrimination and saturation. When top models' score gaps fall within noise, the ranking is meaningless.</li>
+<li><strong>Audit items first when scores stall.</strong> Re-review the tasks that remain unsolved across multiple runs, separating over-strict tests, missing requirements, missed coverage, and contamination, before concluding that a model has hit its ceiling.</li>
+<li><strong>Add full-suite and differential test runs.</strong> For code tasks, at minimum run the repository's complete developer test suite; where feasible, use methods like PatchDiff to run differential tests against the reference patch.</li>
+<li><strong>Validate subsets on diagnostic agreement.</strong> Beyond Kendall τ and estimation error, check whether the subset and the full set identify the same capability weaknesses, and re-verify on new model families.</li>
+<li><strong>State your reference frame.</strong> Whether you use other benchmarks, the large-vs-small model hierarchy, or Arena as a reference, say what bias it may introduce.</li>
+<li><strong>Report process metrics separately from outcome metrics.</strong> Do not filter training trajectories by pass rate alone; use methods like AgentLens when reference trajectories exist and evidence auditing like TRACE when they do not, and calibrate LLM review with human sampling.</li>
+<li><strong>Audit the evaluation harness too.</strong> Path conventions, threshold directions, and runtime limits all change scores, and should be reported separately from model capability.</li>
+</ul>
+<h2 id="limits-and-open-problems">Limits and Open Problems</h2>
+<ul>
+<li><strong>No reference frame has a ground truth.</strong> Other benchmarks, model hierarchies, Arena rankings, reference patches, and reference trajectories are all proxies. Every "quality score" is a judgment relative to some reference frame, and when that frame is biased, selection amplifies the bias.</li>
+<li><strong>Saturation is not contamination, and neither is a high guessing parameter.</strong> Macro metrics surface anomalies, but confirming contamination still requires direct evidence such as memory probes and context-withheld tests.</li>
+<li><strong>The extrapolation of subsets.</strong> Most current pruning methods are calibrated on historical models. Whether subsets remain representative for new architectures, new model families, or stronger models lacks systematic testing.</li>
+<li><strong>From "ranking agreement" to "decision agreement."</strong> There is no accepted metric for how much diagnostic information a subset retains. We consider this the most promising direction for future work.</li>
+<li><strong>The reference problem in process evaluation.</strong> Reference-trajectory methods lack references on hard frontier tasks; methods that need no reference depend on LLM review. How to combine the two, and how to use human calibration at low cost, remain open questions.</li>
+</ul>
+<h2 id="literature-map">Literature Map</h2>
+<h3 id="literature-map-benchmark-health-and-measurement-quality">Benchmark Health and Measurement Quality</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/html/2602.11674v3">Benchmark Health Index</a></strong>: based on public leaderboards, computes an aggregate health score for 158 benchmarks across discrimination, saturation resistance, and adoption.</li>
+<li><strong><a href="https://arxiv.org/abs/2601.03986">Benchmark²</a></strong>: combines rank consistency, discrimination, and large-vs-small capability-hierarchy consistency to evaluate benchmarks and select items.</li>
+<li><strong><a href="https://arxiv.org/abs/2505.15055">Lost in Benchmarks? (IRT)</a></strong>: fits four IRT parameters with a neural network and selects high-value items by Fisher information.</li>
+<li><strong><a href="https://proceedings.mlr.press/v306/akhtar26a.html">When AI Benchmarks Plateau</a></strong>: proposes the Saturation Index and analyzes the saturation levels of 60 benchmarks and their drivers.</li>
+</ul>
+<h3 id="literature-map-item-and-test-correctness">Item and Test Correctness</h3>
+<ul>
+<li><strong><a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">Why SWE-bench Verified no longer measures frontier coding capabilities</a></strong>: manually reviews 138 difficult tasks and runs memory probes, finding substantive defects in 59.4%.</li>
+<li><strong><a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/">Separating signal from noise in coding evaluations</a></strong>: audits SWE-Bench Pro through two tracks, investigation agents and engineers, classifying issues into four types.</li>
+<li><strong><a href="https://software-lab.org/publications/icse2026_SWE-bench-correctness.pdf">Are "Solved Issues" in SWE-bench Really Solved Correctly?</a></strong>: PatchDiff differential testing; estimates that resolve rates are inflated by 6.4 percentage points on average.</li>
+</ul>
+<h3 id="literature-map-redundancy-analysis-and-subset-pruning">Redundancy Analysis and Subset Pruning</h3>
+<ul>
+<li><strong><a href="https://aclanthology.org/2026.emnlp-main.1284/">Do Benchmarks Measure the Same Thing? (SAE)</a></strong>: uses SAE features from a reference model to estimate within-bank and cross-bank redundancy without running evaluations.</li>
+<li><strong><a href="https://arxiv.org/abs/2510.17998">SimBA</a></strong>: uses only a model × task score matrix and greedy set cover to select representative sub-datasets.</li>
+<li><strong><a href="https://arxiv.org/abs/2602.07909">SparseEval</a></strong>: performs sparse optimization on a per-item response matrix, selecting items and learning weights to approximate full-set scores.</li>
+</ul>
+<h3 id="literature-map-agent-trajectory-evaluation">Agent Trajectory Evaluation</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2605.12925v5">AgentLens</a></strong>: uses EIVO behavior abstraction and PTA reference graphs to identify Lucky Passes.</li>
+<li><strong><a href="https://arxiv.org/abs/2510.02837v3">Beyond the Final Answer (TRACE)</a></strong>: reference-free trajectory evaluation built on an evidence store, covering efficiency, hallucination, and adaptability.</li>
+<li><strong><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a></strong>: systematically combines code, model, and human graders and sets evaluation priorities by agent type.</li>
+</ul>
+<h2 id="references">References</h2>
+<ol>
+<li><a href="https://arxiv.org/html/2602.11674v3"><em>Benchmark Health Index: A Systematic Framework for Benchmarking the Benchmarks of LLMs</em></a>. arXiv:2602.11674v3, 2026.</li>
+<li><a href="https://arxiv.org/abs/2601.03986"><em>Benchmark²: Systematic Evaluation of LLM Benchmarks</em></a>. arXiv:2601.03986, 2026.</li>
+<li><a href="https://arxiv.org/abs/2505.15055"><em>Lost in Benchmarks? Rethinking Large Language Model Benchmarking with Item Response Theory</em></a>. AAAI 2026.</li>
+<li>Akhtar et al. <a href="https://proceedings.mlr.press/v306/akhtar26a.html"><em>When AI Benchmarks Plateau: A Systematic Study of Benchmark Saturation</em></a>. ICML 2026.</li>
+<li>OpenAI. <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/"><em>Why SWE-bench Verified no longer measures frontier coding capabilities</em></a>.</li>
+<li>OpenAI. <a href="https://openai.com/index/separating-signal-from-noise-coding-evaluations/"><em>Separating signal from noise in coding evaluations</em></a>.</li>
+<li><a href="https://software-lab.org/publications/icse2026_SWE-bench-correctness.pdf"><em>Are "Solved Issues" in SWE-bench Really Solved Correctly? An Empirical Study</em></a>. ICSE 2026.</li>
+<li><a href="https://aclanthology.org/2026.emnlp-main.1284/"><em>Do Benchmarks Measure the Same Thing? Evaluation-Free Benchmark Redundancy Analysis with SAE</em></a>. EMNLP 2026.</li>
+<li><a href="https://arxiv.org/abs/2510.17998"><em>SimBA: Simplifying Benchmark Analysis Using Performance Matrices Alone</em></a>. Findings of EMNLP 2025.</li>
+<li><a href="https://arxiv.org/abs/2602.07909"><em>SparseEval: Efficient Evaluation of Large Language Models by Sparse Optimization</em></a>. ICLR 2026.</li>
+<li><a href="https://arxiv.org/abs/2605.12925v5"><em>AgentLens: Revealing the Lucky Pass Problem in SWE-Agent Evaluation</em></a>. arXiv:2605.12925v5, 2026.</li>
+<li><a href="https://arxiv.org/abs/2510.02837v3"><em>Beyond the Final Answer: Evaluating the Reasoning Trajectories of Tool-Augmented Agents</em></a>. ICML 2026.</li>
+<li>Anthropic. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents"><em>Demystifying evals for AI agents</em></a>.</li>
+</ol>
+          <footer class="post-footer"><a href="../../#posts">← All posts</a></footer>
+        </div>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

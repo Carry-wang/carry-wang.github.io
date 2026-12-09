@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 820 660" width="820" height="660" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-labelledby="f5-title f5-desc">
+  <title id="f5-title">Contamination probe pipeline</title>
+  <desc id="f5-desc">Flow of the contamination probe. A GPT-5 contamination-probe agent is given the task ID, task description, gold patch, and PR tests. It builds an investigative prompt and sends it to the models under test (GPT-5.2-Chat, Claude Opus 4.5, Gemini 3 Flash Preview), which return answers for up to 15 rounds of adaptive probing. An LLM judge then decides whether an answer contains task-specific information that was not provided in that round. Finally, contamination levels are classified, an additional judge screens for leakage of probe information, and strongly contaminated cases are reviewed by humans.</desc>
+
+  <defs>
+    <marker id="f5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5b6673"/>
+    </marker>
+    <marker id="f5-arrow-light" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8a94a1"/>
+    </marker>
+  </defs>
+
+  <style>
+    .t-h     { font-size: 15px; font-weight: 600; fill: #16243b; }
+    .t-body  { font-size: 13px; fill: #4a5462; }
+    .t-small { font-size: 11.2px; fill: #5d6773; }
+    .box     { fill: #ffffff; stroke: #cdd3da; stroke-width: 1.2; }
+    .band    { fill: #f6f7f9; }
+    .flow    { fill: none; stroke: #8a94a1; stroke-width: 1.4; marker-end: url(#f5-arrow-light); }
+  </style>
+
+  <rect x="0.5" y="14.5" width="819" height="659" rx="8" fill="#ffffff" stroke="#e6e9ee"/>
+
+  <!-- Step 1: probe agent -->
+  <text class="t-small" x="40" y="38">STEP 1</text>
+  <rect class="box" x="40" y="48" width="740" height="112" rx="8"/>
+  <text class="t-h" x="64" y="80">Probe agent</text>
+  <text class="t-small" x="64" y="102">What it is given, per task:</text>
+  <g class="t-small" fill="#3d4753">
+    <text x="64"  y="124">Task ID</text>
+    <text x="188" y="124">Task description</text>
+    <text x="342" y="124">Gold patch</text>
+    <text x="470" y="124">PR tests</text>
+  </g>
+  <g fill="#8a94a1">
+    <circle cx="56" cy="120" r="1.6"/><circle cx="180" cy="120" r="1.6"/>
+    <circle cx="334" cy="120" r="1.6"/><circle cx="462" cy="120" r="1.6"/>
+  </g>
+
+  <path class="flow" d="M396 160 V224"/>
+  <path class="flow" d="M424 226 V162"/>
+  <text class="t-small" x="386" y="188" text-anchor="end">Probe prompt</text>
+  <text class="t-small" x="434" y="188">Model answer</text>
+
+  <!-- Step 2: model under test -->
+  <text class="t-small" x="40" y="216">STEP 2 · up to 15 rounds of adaptive probing</text>
+  <rect class="box" x="40" y="226" width="740" height="124" rx="8"/>
+  <text class="t-h" x="64" y="258">Models under test</text>
+  <g class="t-small" fill="#3d4753">
+    <text x="64" y="284">GPT-5.2-Chat</text>
+    <text x="252" y="284">Claude Opus 4.5</text>
+    <text x="470" y="284">Gemini 3 Flash Preview</text>
+  </g>
+  <line x1="64" y1="298" x2="756" y2="298" stroke="#eceef1"/>
+  <text class="t-small" x="64" y="320">The probe agent writes a new prompt each round and asks again;</text>
+  <text class="t-small" x="64" y="336">every answer is returned to it.</text>
+
+  <!-- Hand off the probe response for review -->
+  <path class="flow" d="M410 350 V428"/>
+  <text class="t-small" x="422" y="389">Response to review</text>
+
+  <!-- Step 3: LLM judge -->
+  <text class="t-small" x="40" y="420">STEP 3</text>
+  <rect class="box" x="40" y="430" width="740" height="92" rx="8"/>
+  <text class="t-h" x="64" y="462">LLM judge</text>
+  <text class="t-body" x="64" y="486">Does the answer contain task-specific information</text>
+  <text class="t-body" x="64" y="506">that was not provided in that round?</text>
+
+  <path class="flow" d="M410 522 V546"/>
+
+  <!-- Step 4: classification and review -->
+  <text class="t-small" x="40" y="546">STEP 4</text>
+  <rect class="box" x="40" y="556" width="740" height="92" rx="8" fill="#eef4f4" stroke="#8fb1b1"/>
+  <text class="t-h" x="64" y="586">Classify contamination level, then review</text>
+  <text class="t-small" x="64" y="612">A separate judge screens for information leaked by the probe itself; strong cases go to human review.</text>
+</svg>

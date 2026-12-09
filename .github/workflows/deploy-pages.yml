@@ -9,6 +9,7 @@ on:
       - script.js
       - .nojekyll
       - 'assets/**'
+      - 'posts/**'
       - .github/workflows/deploy-pages.yml
   workflow_dispatch:
 
@@ -31,7 +32,7 @@ jobs:
         run: |
           mkdir site
           cp index.html styles.css script.js .nojekyll site/
-          cp -R assets site/
+          cp -R assets posts site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
