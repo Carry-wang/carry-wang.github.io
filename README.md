@@ -32,7 +32,7 @@ For an already installed browser, set `CHROME_EXECUTABLE` to its executable path
 
 ## Public content and privacy
 
-Existing content and image assets are retained from the public homepage. CoEvoBench metadata and the development-loop figure are sourced from its public arXiv paper. No private résumé details, phone number, portrait, analytics, forms, trackers, remote fonts, or embedded external pages are added. External sites are contacted only when their ordinary links are followed. BW is a typographic placeholder, not a photograph.
+Existing content and image assets are retained from the public homepage. CoEvoBench metadata and the development-loop figure are sourced from its public arXiv paper. The public homepage uses [Busuanzi](https://busuanzi.ibruce.info/) to show its visitor and view totals. The browser sends a request to that service on the published homepage only; local previews do not load the counter. If the service is unavailable, the footer shows dashes rather than an estimated count. GitHub Actions sets the footer date from the latest commit affecting published site files, in Asia/Shanghai time. The site uses no remote fonts or embedded pages. BW is a typographic placeholder, not a photograph.
 
 Layout inspiration: https://xiaodu-flying.github.io/. Its personal content, identity, and publications are not reused.
 

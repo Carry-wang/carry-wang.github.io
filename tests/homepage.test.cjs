@@ -97,6 +97,33 @@ test('all anchors and local assets resolve, and rendering makes no external requ
   assert.deepEqual(requests.filter(url => !url.startsWith(origin)), [], 'No trackers, remote fonts, or remote embeds');
 });
 
+test('the footer shows its date locally and counts only on the official site', async t => {
+  const local = await openPage(t, { javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  assert.match(await local.locator('#site-last-updated').getAttribute('datetime'), /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(await local.locator('#busuanzi_value_site_uv').innerText(), '—');
+  assert.equal(await local.locator('#busuanzi_value_site_pv').innerText(), '—');
+  assert.equal(await local.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+
+  const page = await browser.newPage();
+  t.after(() => page.close());
+  await page.route('https://carry-wang.github.io/**', async route => {
+    const response = await page.request.get(origin + new URL(route.request().url()).pathname);
+    await route.fulfill({ response });
+  });
+  let counterRequests = 0;
+  await page.route('https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js', async route => {
+    counterRequests++;
+    await route.fulfill({ contentType: 'application/javascript', body: `
+      document.getElementById('busuanzi_value_site_uv').textContent = '12';
+      document.getElementById('busuanzi_value_site_pv').textContent = '34';
+    ` });
+  });
+  await page.goto('https://carry-wang.github.io/', { waitUntil: 'networkidle' });
+  assert.equal(counterRequests, 1);
+  assert.equal(await page.locator('#busuanzi_value_site_uv').innerText(), '12');
+  assert.equal(await page.locator('#busuanzi_value_site_pv').innerText(), '34');
+});
+
 test('English benchmark post is discoverable and works on desktop and mobile', async t => {
   const page = await openPage(t);
   const failures = [];

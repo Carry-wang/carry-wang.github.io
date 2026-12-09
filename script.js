@@ -58,6 +58,15 @@
     });
   };
 
+  // Count public homepage traffic only, not local previews or mirrors.
+  if (location.origin === 'https://carry-wang.github.io' && document.getElementById('busuanzi_value_site_uv')) {
+    const counter = document.createElement('script');
+    counter.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+    counter.async = true;
+    counter.referrerPolicy = 'strict-origin-when-cross-origin';
+    document.body.append(counter);
+  }
+
   bindPreview('paper-preview', '[data-paper-preview]');
   bindPreview('honor-preview', '[data-honor-preview]', (dialog, link) => {
     const award = link.querySelector('.honor-card__award').textContent;

@@ -28,11 +28,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Stage public site files
         run: |
           mkdir site
           cp index.html styles.css script.js .nojekyll site/
           cp -R assets posts site/
+          updated=$(git log -1 --format=%ct -- index.html styles.css script.js assets posts)
+          python3 - "$updated" <<'PY'
+          from datetime import datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          import re
+          import sys
+
+          date = datetime.fromtimestamp(int(sys.argv[1]), ZoneInfo('Asia/Shanghai')).date()
+          label = f'{date:%B} {date.day}, {date.year}'
+          page = Path('site/index.html')
+          markup, count = re.subn(
+              r'<time datetime="[0-9-]+" id="site-last-updated">[^<]*</time>',
+              f'<time datetime="{date.isoformat()}" id="site-last-updated">{label}</time>',
+              page.read_text(encoding='utf-8'),
+          )
+          if count != 1:
+              raise SystemExit('Expected one footer last-updated date')
+          page.write_text(markup, encoding='utf-8')
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
